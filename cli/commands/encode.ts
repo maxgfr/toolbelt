@@ -1147,7 +1147,7 @@ export const group: CommandGroup = {
       name: "encrypt",
       tool: "encrypt",
       summary:
-        "Encrypt or decrypt text or a file with a password (AES-256-GCM, PBKDF2 or Argon2id), site-compatible.",
+        "Encrypt or decrypt text or a file with a password (PQBox XChaCha20-Poly1305, PBKDF2 or Argon2id), site-compatible.",
       usage: "toolbelt encrypt [text] --password <pw> [--decrypt] [--kdf pbkdf2|argon2id]",
       options: [
         {
@@ -1163,7 +1163,7 @@ export const group: CommandGroup = {
           type: "string",
           values: ["pbkdf2", "argon2id"],
           desc: "Key derivation.",
-          default: "pbkdf2",
+          default: "argon2id",
         },
         { name: "iterations", type: "number", desc: "PBKDF2 iterations.", default: 600000 },
         { name: "wrap", type: "boolean", desc: "Wrap the Base64 output at 76 characters." },
@@ -1191,7 +1191,7 @@ export const group: CommandGroup = {
           };
         }
         const kdf =
-          ctx.str("kdf", "pbkdf2") === "argon2id"
+          ctx.str("kdf", "argon2id") === "argon2id"
             ? m.ARGON2_DEFAULT
             : { kind: "pbkdf2" as const, iterations: ctx.num("iterations", 600000) };
         const file = typeof ctx.opts.file === "string" && !ctx.args.length ? ctx.opts.file : null;

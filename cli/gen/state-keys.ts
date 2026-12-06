@@ -1095,7 +1095,7 @@ export const STATE_KEYS: Record<string, StateKey[]> = {
     {
       key: "kdf",
       type: "string",
-      default: "pbkdf2",
+      default: "argon2id",
     },
     {
       key: "iterations",

@@ -1,8 +1,9 @@
 /**
- * Password-based encryption: AES-256-GCM with a key derived from the password by PBKDF2-SHA256
- * (WebCrypto) or Argon2id (hash-wasm). Pure: no DOM, no Preact.
+ * New containers use PQBox XChaCha20-Poly1305. Version 2 retains the header layout
+ * below but has no separate IV (length zero); the PQBox object stores its nonce.
+ * The header is bound to a labelled authenticated context; v1 is read only.
  *
- * Container format, version 1 (all integers big-endian). Everything before the ciphertext is
+ * Historical container format, version 1 (all integers big-endian). Everything before the ciphertext is
  * the header, and the whole header is authenticated as AES-GCM additional data, so changing a
  * parameter (or the salt, or the IV) makes decryption fail like a wrong password would.
  *
@@ -26,11 +27,17 @@
  * As text, the container is written in standard Base64 (it starts with "VEJFTg", the magic).
  */
 import { argon2id } from "hash-wasm";
+import {
+  passwordDeriveKey,
+  passwordGenerateSalt,
+  decrypt as pqDecrypt,
+  encrypt as pqEncrypt,
+} from "pqbox";
 import type { Lang } from "../../../i18n";
-import { fail, fromBase64, fromUtf8, randomBytes, utf8 } from "../_shared";
+import { fail, fromBase64, fromUtf8, utf8 } from "../_shared";
 
 export const MAGIC = new Uint8Array([0x54, 0x42, 0x45, 0x4e]);
-export const VERSION = 1;
+export const VERSION = 2;
 const KDF_PBKDF2 = 1;
 const KDF_ARGON2ID = 2;
 const SALT_BYTES = 16;
@@ -103,6 +110,7 @@ export async function deriveKeyBytes(
   password: string,
   salt: Uint8Array,
   kdf: Kdf,
+  legacy = true,
 ): Promise<Uint8Array> {
   checkKdf(kdf);
   const pw = utf8(password.normalize("NFC"));
@@ -117,6 +125,22 @@ export async function deriveKeyBytes(
     );
     return new Uint8Array(bits);
   }
+  if (
+    !legacy ||
+    (salt.length >= 16 && kdf.memory <= 262144 && kdf.iterations <= 10 && kdf.parallelism <= 8)
+  ) {
+    try {
+      return passwordDeriveKey(pw, salt, {
+        mCost: kdf.memory,
+        tCost: kdf.iterations,
+        pCost: kdf.parallelism,
+        length: 32,
+      });
+    } finally {
+      pw.fill(0);
+    }
+  }
+  // Preserve historical format and test-vector parameters outside the production PQBox bounds.
   return argon2id({
     password: pw,
     salt,
@@ -128,16 +152,21 @@ export async function deriveKeyBytes(
   });
 }
 
-function aesKey(raw: Uint8Array, usage: "encrypt" | "decrypt"): Promise<CryptoKey> {
+function aesKey(raw: Uint8Array, usage: "decrypt"): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", new Uint8Array(raw), "AES-GCM", false, [usage]);
 }
 
-export function writeHeader(kdf: Kdf, salt: Uint8Array, iv: Uint8Array): Uint8Array {
+export function writeHeader(
+  kdf: Kdf,
+  salt: Uint8Array,
+  iv: Uint8Array,
+  version = VERSION,
+): Uint8Array {
   const params = kdf.kind === "pbkdf2" ? 4 : 9;
   const out = new Uint8Array(4 + 1 + 1 + params + 1 + salt.length + 1 + iv.length);
   const view = new DataView(out.buffer);
   out.set(MAGIC, 0);
-  out[4] = VERSION;
+  out[4] = version;
   let p = 6;
   if (kdf.kind === "pbkdf2") {
     out[5] = KDF_PBKDF2;
@@ -181,7 +210,7 @@ export function readHeader(bytes: Uint8Array): Header {
     );
   if (bytes.length < 6) corrupted();
   const version = bytes[4] as number;
-  if (version !== VERSION)
+  if (version !== 1 && version !== VERSION)
     fail(
       `Unsupported format version ${version} (this tool reads version ${VERSION}).`,
       `Version de format ${version} non prise en charge (cet outil lit la version ${VERSION}).`,
@@ -213,14 +242,24 @@ export function readHeader(bytes: Uint8Array): Header {
   }
   checkKdf(kdf);
   const saltLen = bytes[p++];
-  if (saltLen === undefined || saltLen < 8 || bytes.length < p + saltLen) corrupted();
+  if (
+    saltLen === undefined ||
+    (version === VERSION ? saltLen !== 16 : saltLen < 8) ||
+    bytes.length < p + saltLen
+  )
+    corrupted();
   const salt = bytes.slice(p, p + saltLen);
   p += saltLen;
   const ivLen = bytes[p++];
-  if (ivLen === undefined || ivLen < 12 || bytes.length < p + ivLen) corrupted();
+  if (
+    ivLen === undefined ||
+    (version === VERSION ? ivLen !== 0 : ivLen !== IV_BYTES) ||
+    bytes.length < p + ivLen
+  )
+    corrupted();
   const iv = bytes.slice(p, p + ivLen);
   p += ivLen;
-  if (bytes.length < p + TAG_BYTES) corrupted();
+  if (bytes.length < p + (version === VERSION ? 46 : TAG_BYTES)) corrupted();
   return { version, kdf, salt, iv, length: p };
 }
 
@@ -252,12 +291,20 @@ export function unpackPayload(bytes: Uint8Array): Payload {
 }
 
 export interface EncryptOptions {
-  /** Fixed salt / IV, for tests only: real use must leave them random. */
+  /** Fixed salt for tests only; PQBox always generates the nonce itself. */
   salt?: Uint8Array;
-  iv?: Uint8Array;
 }
 
-/** Encrypts a text or a file into the container described above. */
+function headerContext(header: Uint8Array): Uint8Array {
+  const label = utf8("toolbelt/v2/encrypt\0");
+  const out = new Uint8Array(label.length + 4 + header.length);
+  out.set(label);
+  new DataView(out.buffer).setUint32(label.length, header.length);
+  out.set(header, label.length + 4);
+  return out;
+}
+
+/** Encrypts a text or a file into a version 2 PQBox container. */
 export async function encrypt(
   payload: Payload,
   password: string,
@@ -265,24 +312,21 @@ export async function encrypt(
   opts: EncryptOptions = {},
 ): Promise<Uint8Array> {
   if (!password) fail("Enter a password.", "Saisis un mot de passe.", "Gib ein Passwort ein.");
-  const salt = opts.salt ?? randomBytes(SALT_BYTES);
-  const iv = opts.iv ?? randomBytes(IV_BYTES);
-  const header = writeHeader(kdf, salt, iv);
-  const key = await aesKey(await deriveKeyBytes(password, salt, kdf), "encrypt");
-  const ct = await crypto.subtle.encrypt(
-    {
-      name: "AES-GCM",
-      iv: new Uint8Array(iv),
-      additionalData: new Uint8Array(header),
-      tagLength: 128,
-    },
-    key,
-    new Uint8Array(packPayload(payload)),
-  );
-  const out = new Uint8Array(header.length + ct.byteLength);
-  out.set(header, 0);
-  out.set(new Uint8Array(ct), header.length);
-  return out;
+  const salt = opts.salt ?? passwordGenerateSalt();
+  if (salt.length !== SALT_BYTES) corrupted();
+  const header = writeHeader(kdf, salt, new Uint8Array());
+  const raw = await deriveKeyBytes(password, salt, kdf, false);
+  const plaintext = packPayload(payload);
+  try {
+    const ct = pqEncrypt(raw, plaintext, { aad: headerContext(header) });
+    const out = new Uint8Array(header.length + ct.length);
+    out.set(header);
+    out.set(ct, header.length);
+    return out;
+  } finally {
+    raw.fill(0);
+    plaintext.fill(0);
+  }
 }
 
 /** Decrypts a container. A wrong password and tampered data give the same error (GCM cannot tell). */
@@ -292,27 +336,41 @@ export async function decrypt(
 ): Promise<{ payload: Payload; header: Header }> {
   const header = readHeader(bytes);
   if (!password) fail("Enter the password.", "Saisis le mot de passe.", "Gib das Passwort ein.");
-  const key = await aesKey(await deriveKeyBytes(password, header.salt, header.kdf), "decrypt");
-  let plain: ArrayBuffer;
+  const key = await deriveKeyBytes(password, header.salt, header.kdf, header.version === 1);
+  let plain: Uint8Array;
   try {
-    plain = await crypto.subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: new Uint8Array(header.iv),
-        additionalData: new Uint8Array(bytes.subarray(0, header.length)),
-        tagLength: 128,
-      },
-      key,
-      new Uint8Array(bytes.subarray(header.length)),
-    );
+    if (header.version === VERSION) {
+      plain = pqDecrypt(key, bytes.subarray(header.length), {
+        aad: headerContext(bytes.subarray(0, header.length)),
+      });
+    } else {
+      plain = new Uint8Array(
+        await crypto.subtle.decrypt(
+          {
+            name: "AES-GCM",
+            iv: new Uint8Array(header.iv),
+            additionalData: new Uint8Array(bytes.subarray(0, header.length)),
+            tagLength: 128,
+          },
+          await aesKey(key, "decrypt"),
+          new Uint8Array(bytes.subarray(header.length)),
+        ),
+      );
+    }
   } catch {
     fail(
       "Wrong password, or the data was modified or corrupted.",
       "Mauvais mot de passe, ou les données ont été modifiées ou corrompues.",
       "Falsches Passwort, oder die Daten wurden verändert oder beschädigt.",
     );
+  } finally {
+    key.fill(0);
   }
-  return { payload: unpackPayload(new Uint8Array(plain)), header };
+  try {
+    return { payload: unpackPayload(plain), header };
+  } finally {
+    plain.fill(0);
+  }
 }
 
 /** The container as Base64 text, wrapped at 76 characters per line when asked. */
