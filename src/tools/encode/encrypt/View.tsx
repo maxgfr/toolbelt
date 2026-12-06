@@ -29,6 +29,8 @@ import {
   type Payload,
 } from "./logic";
 
+import PublicKeyView from "./PublicKeyView";
+
 type Mode = "encrypt" | "decrypt";
 type Source = "text" | "file";
 type KdfKind = Kdf["kind"];
@@ -141,6 +143,30 @@ type Done =
   | { mode: "decrypt"; payload: Payload; header: Header };
 
 export default function Encrypt() {
+  const method = useSignal<"password" | "public-key">("password");
+  return (
+    <>
+      <Segmented
+        label={tr(l("PQBox mode", "Mode PQBox", "PQBox-Modus"))}
+        value={method.value}
+        onChange={(v) => {
+          method.value = v;
+        }}
+        options={[
+          { value: "password", label: tr(l("Password", "Mot de passe", "Passwort")) },
+          {
+            value: "public-key",
+            label: tr(
+              l("Post-quantum public key", "Clé publique post-quantique", "Post-Quantum-Schlüssel"),
+            ),
+          },
+        ]}
+      />
+      {method.value === "public-key" ? <PublicKeyView /> : <PasswordView />}
+    </>
+  );
+}
+function PasswordView() {
   const mode = useToolState<Mode>("mode", "encrypt");
   const source = useToolState<Source>("source", "text");
   const kdfKind = useToolState<KdfKind>("kdf", "argon2id");
@@ -407,7 +433,10 @@ function DecryptResult({ d }: { d: Extract<Done, { mode: "decrypt" }> }) {
     <>
       <Stats
         items={[
-          { label: tr(T.algo), value: "AES-256-GCM" },
+          {
+            label: tr(T.algo),
+            value: d.header.version === 1 ? "AES-256-GCM" : "PQBox XChaCha20-Poly1305",
+          },
           { label: tr(T.usedKdf), value: kdfLabel(d.header.kdf, nf, lang.value) },
           {
             label: tr(T.size),

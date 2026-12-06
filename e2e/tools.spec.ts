@@ -176,3 +176,35 @@ for (const [browser, expected] of [
     });
   });
 }
+
+test("PQBox public key demo generates a key, encrypts, decrypts, and keeps keys out of storage", async ({
+  page,
+}) => {
+  await openTool(page, "encrypt", "en");
+  await page.getByRole("button", { name: "Post-quantum public key", exact: true }).click();
+  await page.getByRole("button", { name: "Generate PQBox key pair" }).click();
+  const pub = await page.getByRole("textbox", { name: "Public key (Base64)" }).inputValue();
+  const privateKey = await page.getByLabel("Private key (Base64)", { exact: true }).inputValue();
+  expect(pub.length).toBeGreaterThan(1000);
+  expect(privateKey.length).toBeGreaterThan(100);
+  await page.getByRole("textbox", { name: "Text to encrypt" }).fill("PQBox test — hello 👋");
+  await page.getByRole("button", { name: "Encrypt", exact: true }).last().click();
+  const encrypted = page.getByRole("textbox", { name: "PQBox ciphertext (Base64)" });
+  await expect(encrypted).toHaveValue(/^UFFC/);
+  const ciphertext = await encrypted.inputValue();
+  await page.getByRole("button", { name: "Decrypt", exact: true }).click();
+  await page.getByRole("textbox", { name: "PQBox ciphertext (Base64)" }).fill(ciphertext);
+  await page.getByRole("button", { name: "Decrypt", exact: true }).last().click();
+  await expect(page.getByRole("textbox", { name: "Decrypted text" })).toHaveValue(
+    "PQBox test — hello 👋",
+  );
+  const storage = await page.evaluate(() =>
+    JSON.stringify({
+      local: { ...localStorage },
+      session: { ...sessionStorage },
+      url: location.href,
+    }),
+  );
+  expect(storage).not.toContain(privateKey);
+  expect(storage).not.toContain("PQBox test — hello");
+});
