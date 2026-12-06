@@ -68,7 +68,7 @@ describe("key derivation", () => {
 
 describe("container", () => {
   it("writes the documented header layout", () => {
-    const h = writeHeader({ kind: "pbkdf2", iterations: 600_000 }, SALT, IV);
+    const h = writeHeader({ kind: "pbkdf2", iterations: 600_000 }, SALT, IV, 1);
     // "TBEN" | v1 | PBKDF2 | 600000 | 16 | salt | 12 | iv
     expect(toHex(h)).toBe(
       ["5442454e", "01", "01", "000927c0", "10", toHex(SALT), "0c", toHex(IV)].join(""),
@@ -77,6 +77,7 @@ describe("container", () => {
       { kind: "argon2id", memory: 65536, iterations: 3, parallelism: 1 },
       SALT,
       IV,
+      1,
     );
     expect(toHex(a.subarray(0, 15))).toBe("5442454e" + "0102" + "00010000" + "00000003" + "01");
   });
@@ -89,7 +90,8 @@ describe("container", () => {
     expect(payload).toEqual({ kind: "text", text });
     expect(header.kdf).toEqual(FAST);
     expect(header.salt.length).toBe(16);
-    expect(header.iv.length).toBe(12);
+    expect(header.version).toBe(2);
+    expect(header.iv.length).toBe(0);
   });
 
   it("round-trips an empty text", async () => {
@@ -115,16 +117,33 @@ describe("container", () => {
     expect(header.kdf).toEqual(kdf);
   });
 
-  it("is deterministic with a fixed salt and IV, random otherwise", async () => {
+  it("generates a fresh PQBox nonce even for a fixed salt", async () => {
     const p = { kind: "text", text: "x" } as const;
-    const a = await encrypt(p, "pw", FAST, { salt: SALT, iv: IV });
-    const b = await encrypt(p, "pw", FAST, { salt: SALT, iv: IV });
-    expect(toHex(a)).toBe(toHex(b));
-    // header (6 + 4 + 1 + 16 + 1 + 12) + type, name length, "x" + 16-byte tag
-    expect(a.length).toBe(40 + 4 + 16);
-    const c = await encrypt(p, "pw", FAST);
-    const d = await encrypt(p, "pw", FAST);
-    expect(toHex(c)).not.toBe(toHex(d));
+    const a = await encrypt(p, "pw", FAST, { salt: SALT });
+    const b = await encrypt(p, "pw", FAST, { salt: SALT });
+    expect(toHex(a)).not.toBe(toHex(b));
+    expect((await decrypt(a, "pw")).payload).toEqual(p);
+  });
+
+  it("reads a historical v1 AES-GCM container", async () => {
+    const header = writeHeader(FAST, SALT, IV, 1);
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new Uint8Array(await deriveKeyBytes("pw", SALT, FAST)),
+      "AES-GCM",
+      false,
+      ["encrypt"],
+    );
+    const payload = new Uint8Array([0, 0, 0, 120]);
+    const ct = await crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: new Uint8Array(IV), additionalData: new Uint8Array(header) },
+      key,
+      payload,
+    );
+    const old = new Uint8Array(header.length + ct.byteLength);
+    old.set(header);
+    old.set(new Uint8Array(ct), header.length);
+    expect((await decrypt(old, "pw")).payload).toEqual({ kind: "text", text: "x" });
   });
 
   it("normalizes the password to NFC", async () => {
@@ -154,8 +173,8 @@ describe("errors", () => {
     const bytes = await encrypt({ kind: "text", text: "hi" }, "pw", FAST);
     expect(() => readHeader(bytes.slice(0, 20))).toThrow("truncated");
     const v2 = bytes.slice();
-    v2[4] = 2;
-    expect(() => readHeader(v2)).toThrow("version 2");
+    v2[4] = 99;
+    expect(() => readHeader(v2)).toThrow("version 99");
     const kdf = bytes.slice();
     kdf[5] = 9;
     expect(() => readHeader(kdf)).toThrow("Unknown key derivation");

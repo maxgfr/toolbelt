@@ -452,9 +452,9 @@ export const tools: ToolMeta[] = [
       "Mit Passwort verschlüsseln",
     ),
     desc: l(
-      "Encrypt and decrypt text or files with a password: AES-256-GCM, PBKDF2 or Argon2id.",
-      "Chiffre et déchiffre du texte ou des fichiers avec un mot de passe : AES-256-GCM, PBKDF2 ou Argon2id.",
-      "Text oder Dateien mit einem Passwort ver- und entschlüsseln: AES-256-GCM, PBKDF2 oder Argon2id.",
+      "Encrypt and decrypt text or files with a password: PQBox XChaCha20-Poly1305, PBKDF2 or Argon2id.",
+      "Chiffre et déchiffre du texte ou des fichiers avec un mot de passe : PQBox XChaCha20-Poly1305, PBKDF2 ou Argon2id.",
+      "Text oder Dateien mit einem Passwort ver- und entschlüsseln: PQBox XChaCha20-Poly1305, PBKDF2 oder Argon2id.",
     ),
     keywords: [
       "encrypt",

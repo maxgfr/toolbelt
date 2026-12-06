@@ -3,6 +3,7 @@
  * `$2b$…` / `$argon2id$…` strings that store algorithm, cost and salt with the hash).
  */
 import { argon2id, argon2Verify, bcrypt, bcryptVerify } from "hash-wasm";
+import { passwordHash, passwordVerify } from "pqbox";
 import { fail, randomBytes, utf8 } from "../_shared";
 
 /** bcrypt only reads the first 72 bytes of a password. */
@@ -57,6 +58,10 @@ export async function argon2Hash(password: string, p: Argon2Params): Promise<str
       "Argon2 demande au moins 1 itération, 1 voie et 8 Kio de mémoire par voie.",
       "Argon2 braucht mindestens 1 Iteration, 1 Lane und 8 KiB Speicher pro Lane.",
     );
+  if ((p.hashLength ?? 32) === 32) {
+    return passwordHash(password, { mCost: p.memory, tCost: p.iterations, pCost: p.parallelism });
+  }
+  // Explicit interoperability request for a non-default PHC tag length.
   return argon2id({
     password: utf8(password),
     salt: randomBytes(16),
@@ -116,6 +121,12 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
     // hash-wasm is given $2b$; $2a$ and $2y$ compute the same for passwords cut at 72 bytes.
     const normalized = h.replace(/^\$2[ay]?\$/, "$2b$");
     return bcryptVerify({ password: bcryptBytes(password), hash: normalized });
+  }
+  if (info.variant === "argon2id" && info.version === 19 && info.memory <= 262144 && info.iterations <= 10 && info.parallelism <= 8) {
+    // The standard 32-byte PHC output is supported by PQBox; arbitrary lengths
+    // remain a user-selected interoperability tool.
+    const tag = h.split("$").at(-1) ?? "";
+    if (tag.length === 43) return passwordVerify(password, h);
   }
   return argon2Verify({ password: utf8(password), hash: h });
 }

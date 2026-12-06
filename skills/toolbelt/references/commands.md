@@ -1140,7 +1140,7 @@ Site: https://maxgfr.github.io/toolbelt/#/data-uri
 
 ### encrypt
 
-Encrypt or decrypt text or a file with a password (AES-256-GCM, PBKDF2 or Argon2id), site-compatible.
+Encrypt or decrypt text or a file with a password (PQBox XChaCha20-Poly1305, PBKDF2 or Argon2id), site-compatible.
 
 ```
 toolbelt encrypt [text] --password <pw> [--decrypt] [--kdf pbkdf2|argon2id]
@@ -1148,7 +1148,7 @@ toolbelt encrypt [text] --password <pw> [--decrypt] [--kdf pbkdf2|argon2id]
 
 - `-p, --password <password>`: The password (or set TOOLBELT_PASSWORD, which keeps it out of the shell history).
 - `-d, --decrypt`: Decrypt instead of encrypt.
-- `--kdf <pbkdf2|argon2id>`: Key derivation. Default: pbkdf2.
+- `--kdf <pbkdf2|argon2id>`: Key derivation. Default: argon2id.
 - `--iterations <n>`: PBKDF2 iterations. Default: 600000.
 - `--wrap`: Wrap the Base64 output at 76 characters.
 
@@ -3523,7 +3523,7 @@ Computed defaults depend on the moment or the language.
 | keypair | `algo` (string = "ECDSA"), `bits` (string = "3072"), `curve` (string = "P-256"), `format` (string = "pem") |
 | qr | `preset` (string = "url"), `text` (string = ""), `url` (string = ""), `ssid` (string = ""), `security` (string = "WPA"), `hidden` (boolean = false), `contact` (json, computed), `ecc` (string = "M"), `size` (number = 512), `margin` (number = 4), `fg` (string = "#000000"), `bg` (string = "#ffffff"), `transparent` (boolean = false), `mode` (string = "make") |
 | data-uri | `encoding` (string = "base64"), `uri` (string = ""), `name` (string = "file"), `mode` (string = "encode") |
-| encrypt | `mode` (string = "encrypt"), `source` (string = "text"), `kdf` (string = "pbkdf2"), `iterations` (number = 600000) |
+| encrypt | `mode` (string = "encrypt"), `source` (string = "text"), `kdf` (string = "argon2id"), `iterations` (number = 600000) |
 | compress | `mode` (string = "compress"), `source` (string = "text"), `format` (string = "gzip"), `unformat` (string = "auto"), `enc` (string = "base64"), `text` (string = ""), `packed` (string = "") |
 | certificate | `pem` (string = "") |
 | basic-auth | `mode` (string = "encode"), `user` (string = ""), `password` (string = ""), `url` (string = ""), `input` (string = "") |

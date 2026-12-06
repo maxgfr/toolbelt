@@ -125,9 +125,9 @@ const T = {
     "Gib zuerst ein Passwort ein.",
   ),
   about: l(
-    "AES-256-GCM with a random salt and IV, in a versioned format that records the key derivation settings. Everything happens in this tab.",
-    "AES-256-GCM avec sel et IV aléatoires, dans un format versionné qui garde les réglages de dérivation de clé. Tout se passe dans cet onglet.",
-    "AES-256-GCM mit zufälligem Salt und IV, in einem versionierten Format, das die Einstellungen der Schlüsselableitung festhält. Alles passiert in diesem Tab.",
+    "PQBox XChaCha20-Poly1305 with a random salt and nonce, in a versioned format that records the key derivation settings. Everything happens in this tab.",
+    "PQBox XChaCha20-Poly1305 avec sel et nonce aléatoires, dans un format versionné qui garde les réglages de dérivation de clé. Tout se passe dans cet onglet.",
+    "PQBox XChaCha20-Poly1305 mit zufälligem Salt und Nonce, in einem versionierten Format, das die Einstellungen der Schlüsselableitung festhält. Alles passiert in diesem Tab.",
   ),
 };
 
@@ -143,7 +143,7 @@ type Done =
 export default function Encrypt() {
   const mode = useToolState<Mode>("mode", "encrypt");
   const source = useToolState<Source>("source", "text");
-  const kdfKind = useToolState<KdfKind>("kdf", "pbkdf2");
+  const kdfKind = useToolState<KdfKind>("kdf", "argon2id");
   const iterations = useToolState("iterations", 600_000);
   // Secrets and plaintext stay in memory only.
   const password = useToolState("password", "", { persist: false, share: false });
@@ -343,7 +343,11 @@ export default function Encrypt() {
         >
           {busy.value ? tr(isEnc ? T.busyEnc : T.busyDec) : tr(isEnc ? T.encrypt : T.decrypt)}
         </Button>
-        {isEnc && <span class="muted small">{kdfLabel(kdf, nf, lang.value)} · AES-256-GCM</span>}
+        {isEnc && (
+          <span class="muted small">
+            {kdfLabel(kdf, nf, lang.value)} · PQBox XChaCha20-Poly1305
+          </span>
+        )}
       </div>
 
       <ErrorNote error={error.value} />
