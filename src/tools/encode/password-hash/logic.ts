@@ -122,7 +122,13 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
     const normalized = h.replace(/^\$2[ay]?\$/, "$2b$");
     return bcryptVerify({ password: bcryptBytes(password), hash: normalized });
   }
-  if (info.variant === "argon2id" && info.version === 19 && info.memory <= 262144 && info.iterations <= 10 && info.parallelism <= 8) {
+  if (
+    info.variant === "argon2id" &&
+    info.version === 19 &&
+    info.memory <= 262144 &&
+    info.iterations <= 10 &&
+    info.parallelism <= 8
+  ) {
     // The standard 32-byte PHC output is supported by PQBox; arbitrary lengths
     // remain a user-selected interoperability tool.
     const tag = h.split("$").at(-1) ?? "";
