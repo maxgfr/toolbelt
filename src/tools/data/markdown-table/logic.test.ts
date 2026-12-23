@@ -99,4 +99,9 @@ describe("markdown-table", () => {
       ),
     );
   });
+
+  it("keeps a 64-bit id of the JSON as it was typed", () => {
+    const r = readTabular('[{"id":9007199254740993}]');
+    expect(r.ok && r.grid.rows).toEqual([["9007199254740993"]]);
+  });
 });

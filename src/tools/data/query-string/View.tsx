@@ -3,7 +3,7 @@ import { useToolState } from "../../../app/state";
 import { Button, Segmented, TextBox, Toggle } from "../../../app/ui";
 import { fmt, l, tr } from "../../../i18n";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import { parseQuery, toQuery } from "./logic";
 
 type Mode = "qs2json" | "json2qs";
@@ -73,7 +73,7 @@ export default function QueryString() {
   );
   const json = useComputed(() => {
     if (mode.value !== "json2qs" || !input.value.trim()) return null;
-    const p = parseJson(input.value);
+    const p = parseExactJson(input.value);
     return { p, w: p.ok ? toQuery(p.value, opts.value) : null };
   });
   const output = useComputed(() => {

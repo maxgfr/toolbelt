@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import { parseEnv, quoteValue, toEnv } from "./logic";
 
 describe("env", () => {
@@ -89,5 +90,12 @@ describe("env", () => {
     const w = toEnv(values, { exportPrefix: false, sort: false });
     expect(w.ok && parseEnv(w.text).values).toEqual(values);
     expect(quoteValue("simple-value_1.2")).toBe("simple-value_1.2");
+  });
+
+  it("writes a 64-bit id of the JSON as it was typed", () => {
+    const p = parseExactJson('{"ID":9007199254740993,"IDS":[9007199254740995]}');
+    if (!p.ok) throw new Error("not read");
+    const w = toEnv(p.value, { exportPrefix: false, sort: false });
+    expect(w.ok && w.text.trim()).toBe("ID=9007199254740993\nIDS='[9007199254740995]'");
   });
 });

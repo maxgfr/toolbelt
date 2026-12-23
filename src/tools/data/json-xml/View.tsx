@@ -3,7 +3,7 @@ import { useToolState } from "../../../app/state";
 import { Button, Field, Segmented, TextBox, Toggle } from "../../../app/ui";
 import { l, tr } from "../../../i18n";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import { xmlErrorText } from "../xml/messages";
 import { detect, jsonToXml, xmlToJsonValue } from "./logic";
 
@@ -82,7 +82,7 @@ export default function JsonXml() {
     const text = input.value;
     if (!text.trim()) return null;
     if (dir.value === "json-xml") {
-      const p = parseJson(text);
+      const p = parseExactJson(text);
       if (!p.ok) return { kind: "json-error" as const, error: p };
       const r = jsonToXml(p.value, {
         root: root.value,

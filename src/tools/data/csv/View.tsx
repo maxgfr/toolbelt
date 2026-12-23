@@ -3,7 +3,7 @@ import { useToolState } from "../../../app/state";
 import { Button, Panel, Segmented, Stats, TextBox, Toggle } from "../../../app/ui";
 import { fmt, type L10n, l, tr } from "../../../i18n";
 import { DataTable, ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import {
   type CsvIssue,
   type Delimiter,
@@ -120,7 +120,7 @@ export default function Csv() {
   );
   const json = useComputed(() => {
     if (mode.value !== "json2csv" || !input.value.trim()) return null;
-    const p = parseJson(input.value);
+    const p = parseExactJson(input.value);
     return p.ok ? { parse: p, table: jsonToTable(p.value) } : { parse: p, table: null };
   });
   const output = useComputed(() => {

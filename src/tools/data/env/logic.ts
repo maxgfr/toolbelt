@@ -3,6 +3,7 @@
  * single quotes (literal), double quotes (escapes, may span lines), backticks;
  * duplicate keys are reported (the last one wins, as in dotenv).
  */
+import { ExactNumber, stringifyExact } from "../_exact";
 import { isPlainObject, setKey } from "../_shared";
 
 export interface EnvIssue {
@@ -128,10 +129,11 @@ export function toEnv(value: unknown, o: EnvWriteOptions): EnvWritten {
     if (v === null || v === undefined) out = "";
     else if (typeof v === "string") out = quoteValue(v);
     else if (typeof v === "number" || typeof v === "boolean") out = String(v);
+    else if (v instanceof ExactNumber) out = v.text;
     else {
       // Objects and arrays as JSON, single-quoted (literal) when possible.
       nested.push(k);
-      const json = JSON.stringify(v);
+      const json = stringifyExact(v);
       out = json.includes("'") ? quoteValue(json) : `'${json}'`;
     }
     return `${o.exportPrefix ? "export " : ""}${k}=${out}`;

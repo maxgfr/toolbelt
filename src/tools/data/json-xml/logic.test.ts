@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import {
   detect,
   escapeAttr,
@@ -140,5 +141,13 @@ describe("json-xml: XML → JSON", () => {
     expect(detect("<a/>")).toBe("xml");
     expect(detect("hello")).toBeNull();
     expect(detect("")).toBeNull();
+  });
+
+  it("writes a 64-bit id of the JSON as it was typed", () => {
+    const p = parseExactJson('{"user":{"@id":9007199254740993,"friend":9007199254740995}}');
+    if (!p.ok) throw new Error("not read");
+    expect(x(p.value, { indent: "" })).toBe(
+      '<user id="9007199254740993"><friend>9007199254740995</friend></user>',
+    );
   });
 });

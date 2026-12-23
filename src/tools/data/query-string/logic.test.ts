@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import { extractQuery, keyPath, parseQuery, toQuery } from "./logic";
 
 const flat = { plus: true, brackets: false };
@@ -77,5 +78,14 @@ describe("query-string", () => {
     const v = { a: { b: ["1", "2"], c: [{ d: "x" }] }, e: "f g" };
     const q = toQuery(v, nested);
     expect(q.ok && parseQuery(q.text, nested).value).toEqual(v);
+  });
+
+  it("writes a 64-bit id of the JSON as it was typed", () => {
+    const p = parseExactJson('{"id":9007199254740993,"tag":[9007199254740995]}');
+    if (!p.ok) throw new Error("not read");
+    expect(toQuery(p.value, flat)).toEqual({
+      ok: true,
+      text: "id=9007199254740993&tag=9007199254740995",
+    });
   });
 });

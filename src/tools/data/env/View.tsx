@@ -3,7 +3,7 @@ import { useToolState } from "../../../app/state";
 import { Button, Segmented, TextBox, Toggle } from "../../../app/ui";
 import { fmt, l, tr } from "../../../i18n";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import { type EnvIssue, parseEnv, toEnv } from "./logic";
 
 type Mode = "env2json" | "json2env";
@@ -87,7 +87,7 @@ export default function Env() {
   );
   const json = useComputed(() => {
     if (mode.value !== "json2env" || !input.value.trim()) return null;
-    const p = parseJson(input.value);
+    const p = parseExactJson(input.value);
     return {
       p,
       w: p.ok ? toEnv(p.value, { exportPrefix: exportPrefix.value, sort: sort.value }) : null,

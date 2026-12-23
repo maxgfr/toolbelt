@@ -4,6 +4,7 @@
  * written back as CSV with nested objects flattened to dotted column names.
  */
 import Papa from "papaparse";
+import { stringifyExact } from "../_exact";
 import { inferScalar, isPlainObject, setKey } from "../_shared";
 import { position } from "../json/logic";
 
@@ -119,7 +120,7 @@ function cellText(v: unknown): string {
   if (v === null || v === undefined) return "";
   if (typeof v === "string") return v;
   if (typeof v === "number" || typeof v === "boolean") return String(v);
-  return JSON.stringify(v);
+  return stringifyExact(v);
 }
 
 export type JsonTable = { ok: true; header: string[]; rows: string[][] } | { ok: false };

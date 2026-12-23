@@ -3,6 +3,7 @@
  * attributes, "#text" the element's text ("#cdata" a CDATA section), arrays repeated elements.
  * XML → JSON reuses the parser of the xml tool, with optional typed values.
  */
+import { stringifyExact } from "../_exact";
 import { inferScalar, isPlainObject, setKey } from "../_shared";
 import { parseXml, type XmlDoc, xmlToJson } from "../xml/logic";
 
@@ -42,7 +43,7 @@ export function escapeAttr(s: string): string {
 
 function scalar(v: unknown): string {
   if (v === null || v === undefined) return "";
-  if (typeof v === "object") return JSON.stringify(v);
+  if (typeof v === "object") return stringifyExact(v);
   return String(v);
 }
 

@@ -2,6 +2,7 @@
  * Query strings ↔ JSON. Accepts a bare query or a whole URL; repeated keys
  * become arrays; `a[b]=1&a[c][]=2` can be read as nested objects and arrays.
  */
+import { stringifyExact } from "../_exact";
 import { inferScalar, isPlainObject, setKey } from "../_shared";
 
 export interface QsOptions {
@@ -130,7 +131,7 @@ function enc(s: string, plus: boolean): string {
 
 function scalar(v: unknown): string {
   if (v === null || v === undefined) return "";
-  return typeof v === "string" ? v : typeof v === "object" ? JSON.stringify(v) : String(v);
+  return typeof v === "string" ? v : typeof v === "object" ? stringifyExact(v) : String(v);
 }
 
 /** A JSON object as a query string (without the leading "?"). */

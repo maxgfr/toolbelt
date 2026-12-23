@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import { flatten, jsonToTable, parseCsv, tableToCsv, tableToJson, uniqueNames } from "./logic";
 
 describe("csv", () => {
@@ -115,5 +116,12 @@ describe("csv", () => {
     expect(jsonToTable({ a: 1 })).toEqual({ ok: true, header: ["a"], rows: [["1"]] });
     expect(jsonToTable(42)).toEqual({ ok: false });
     expect(tableToCsv(["a"], [["1"]], ";", false)).toBe("1");
+  });
+
+  it("writes a 64-bit id of the JSON as it was typed", () => {
+    const p = parseExactJson('[{"id":9007199254740993,"tags":[1,9007199254740995]}]');
+    if (!p.ok) throw new Error("not read");
+    const t = jsonToTable(p.value);
+    expect(t.ok && t.rows).toEqual([["9007199254740993", "[1,9007199254740995]"]]);
   });
 });

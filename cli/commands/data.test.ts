@@ -302,3 +302,14 @@ describe("docker-compose", () => {
     expect(await fails(["docker-compose", "ls -la"])).toContain("no docker run command");
   });
 });
+
+describe("numbers that a JavaScript number cannot hold", () => {
+  it("leave the JSON as they were typed, whatever the format written", async () => {
+    const out = (command: string, json: string) => ok([command, json]);
+    expect(await out("csv", '[{"id":9007199254740993}]')).toBe("id\n9007199254740993\n");
+    expect(await out("env", '{"ID":9007199254740993}')).toBe("ID=9007199254740993\n");
+    expect(await out("query-string", '{"id":9007199254740993}')).toBe("id=9007199254740993\n");
+    expect(await out("json-xml", '{"id":9007199254740993}')).toContain("<id>9007199254740993</id>");
+    expect(await out("markdown-table", '[{"id":9007199254740993}]')).toContain("9007199254740993");
+  });
+});

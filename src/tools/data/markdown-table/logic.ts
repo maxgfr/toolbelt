@@ -5,7 +5,7 @@
 
 import { type Located, setKey } from "../_shared";
 import { jsonToTable, parseCsv, tableToCsv } from "../csv/logic";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 
 export type Align = "none" | "left" | "center" | "right";
 
@@ -22,7 +22,7 @@ export type Tabular =
 export function readTabular(text: string): Tabular {
   const t = text.trim();
   if (t.startsWith("[") || t.startsWith("{")) {
-    const p = parseJson(t);
+    const p = parseExactJson(t);
     if (!p.ok) return { ok: false, error: p };
     const g = jsonToTable(p.value);
     return g.ok

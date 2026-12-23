@@ -29,7 +29,7 @@ async function parseJsonOrFail(text: string, what = "JSON"): Promise<unknown> {
 }
 
 /** The same, with an ExactNumber for each number that a JavaScript number cannot hold. */
-async function parseExactJsonOrFail(text: string, what: string): Promise<unknown> {
+async function parseExactJsonOrFail(text: string, what = "JSON"): Promise<unknown> {
   const { withExactNumbers } = await import("../../src/tools/data/_exact");
   return withExactNumbers(text, await parseJsonOrFail(text, what));
 }
@@ -233,7 +233,7 @@ export const group: CommandGroup = {
         const header = ctx.bool("header", true);
         const to = ctx.str("to") ?? ((await isJson(text)) ? "csv" : "json");
         if (to === "csv") {
-          const value = await parseJsonOrFail(text);
+          const value = await parseExactJsonOrFail(text);
           const t = logic.jsonToTable(value);
           if (!t.ok)
             throw new CliError(
@@ -672,7 +672,10 @@ export const group: CommandGroup = {
         const to = ctx.str("to") ?? ((await isJson(text)) ? "env" : "json");
         const sort = ctx.bool("sort");
         if (to === "env") {
-          const w = toEnv(await parseJsonOrFail(text), { exportPrefix: ctx.bool("export"), sort });
+          const w = toEnv(await parseExactJsonOrFail(text), {
+            exportPrefix: ctx.bool("export"),
+            sort,
+          });
           if (!w.ok) throw new CliError("expected a JSON object.");
           const warnings = [
             ...(w.badKeys.length ? [`Not valid variable names: ${w.badKeys.join(", ")}.`] : []),
@@ -751,7 +754,7 @@ export const group: CommandGroup = {
             ? "query"
             : "json");
         if (to === "query") {
-          const w = toQuery(await parseJsonOrFail(text), o);
+          const w = toQuery(await parseExactJsonOrFail(text), o);
           if (!w.ok) throw new CliError("expected a JSON object.");
           return { text: w.text, json: { output: w.text } };
         }
@@ -1120,7 +1123,7 @@ export const group: CommandGroup = {
         const to = ctx.str("to") ?? (detect(text) === "xml" ? "json" : "xml");
         const indent = ctx.str("indent", "2");
         if (to === "xml") {
-          const value = await parseJsonOrFail(text);
+          const value = await parseExactJsonOrFail(text);
           const units: Record<string, string> = { "2": "  ", "4": "    ", tab: "\t", min: "" };
           const r = jsonToXml(value, {
             root: ctx.str("root", ""),
