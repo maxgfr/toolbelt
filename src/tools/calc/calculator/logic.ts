@@ -55,6 +55,8 @@ export function tokenize(src: string, opts: Pick<CalcOptions, "decimalComma">): 
   const out: Tok[] = [];
   let i = 0;
   const at = (k: number) => src[k] ?? "";
+  // Open parentheses: true where a comma separates a function's arguments, as in max(100,200).
+  const args: boolean[] = [];
   const digitsAt = (k: number, n: number) => {
     for (let j = 0; j < n; j++) if (!DIGIT.test(at(k + j))) return false;
     return !DIGIT.test(at(k + n));
@@ -76,7 +78,7 @@ export function tokenize(src: string, opts: Pick<CalcOptions, "decimalComma">): 
       // Thousands groups: "1 000 000", "1'000", "1,000" (English only).
       while (intLen > 0 && intLen <= 3) {
         const g = at(i);
-        const isGroup = GROUP.test(g) || (g === "," && !opts.decimalComma);
+        const isGroup = GROUP.test(g) || (g === "," && !opts.decimalComma && !args.at(-1));
         if (isGroup && digitsAt(i + 1, 3)) {
           s += src.slice(i + 1, i + 4);
           i += 4;
@@ -117,9 +119,15 @@ export function tokenize(src: string, opts: Pick<CalcOptions, "decimalComma">): 
       i++;
       continue;
     }
-    if (c === "(" || c === "[") out.push({ t: "(" });
-    else if (c === ")" || c === "]") out.push({ t: ")" });
-    else if (c === ";" || c === ",") out.push({ t: "sep" });
+    if (c === "(" || c === "[") {
+      const last = out.at(-1);
+      const f = last?.t === "id" ? FUNCS[last.v.toLowerCase()] : undefined;
+      args.push(!!f && f.max > 1 && !/^[^()]*;/.test(src.slice(i + 1)));
+      out.push({ t: "(" });
+    } else if (c === ")" || c === "]") {
+      args.pop();
+      out.push({ t: ")" });
+    } else if (c === ";" || c === ",") out.push({ t: "sep" });
     else if (c === "=") out.push({ t: "=" });
     else throw new CalcError("char", c);
     i++;

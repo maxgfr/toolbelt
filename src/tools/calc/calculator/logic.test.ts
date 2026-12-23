@@ -75,6 +75,16 @@ describe("calculator: arithmetic", () => {
     expect(calc(".5 + .25")).toBe(0.75);
   });
 
+  it("reads a comma between a function's arguments as a separator", () => {
+    expect(calc("max(100,200)")).toBe(200);
+    expect(calc("avg(100,200,300)")).toBe(200);
+    expect(calc("round(1234.567,2)")).toBe(1234.57);
+    // Still thousands with ";" between the arguments, with one argument, and in plain parentheses.
+    expect(calc("max(1,000; 5)")).toBe(1000);
+    expect(calc("sqrt(1,000,000)")).toBe(1000);
+    expect(calc("max(1, (1,000 + 1))")).toBe(1001);
+  });
+
   it("reports errors instead of returning garbage", () => {
     expect(code(() => calc("1 / 0"))).toBe("divZero");
     expect(code(() => calc("sqrt(-1)"))).toBe("domain");
