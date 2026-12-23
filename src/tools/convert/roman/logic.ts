@@ -80,7 +80,9 @@ export type Detected =
 
 /** Digits go to Roman, letters come back to a number. */
 export function convert(input: string): Detected {
-  const s = input.trim().replace(/[\s  .,']/g, "");
+  const t = input.trim().replace(/[\s  ']/g, "");
+  // A dot or a comma only groups thousands: "1.999" is 1999, "1.5" is not a whole number.
+  const s = /^[+-]?\d{1,3}([.,])\d{3}(\1\d{3})*$/.test(t) ? t.replace(/[.,]/g, "") : t;
   if (!s) return { kind: "empty" };
   if (/^[+-]?\d+$/.test(s)) {
     const value = Number(s);

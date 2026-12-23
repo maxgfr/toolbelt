@@ -45,6 +45,8 @@ describe("roman numerals", () => {
 
   it("detects the direction", () => {
     expect(convert("1 990")).toEqual({ kind: "number", value: 1990, roman: "MCMXC" });
+    expect(convert("1,990")).toEqual({ kind: "number", value: 1990, roman: "MCMXC" });
+    expect(convert("1.5")).toMatchObject({ kind: "roman", result: { ok: false } });
     expect(convert("xiv")).toEqual({ kind: "roman", result: { ok: true, value: 14 } });
     expect(convert("")).toEqual({ kind: "empty" });
     expect(convert("0")).toEqual({ kind: "number", value: 0, roman: null });
