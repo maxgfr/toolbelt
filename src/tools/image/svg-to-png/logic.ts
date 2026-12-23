@@ -174,7 +174,7 @@ const GEOMETRY = new Set([
 
 const EDITORS = "inkscape|sodipodi|sketch|serif|figma|illustrator";
 const EDITOR_NS = new RegExp(
-  `\\sxmlns:(?:${EDITORS}|dc|cc|rdf|i|x|graph)\\s*=\\s*("[^"]*"|'[^']*')`,
+  `\\sxmlns:(${EDITORS}|dc|cc|rdf|i|x|graph)\\s*=\\s*("[^"]*"|'[^']*')`,
   "g",
 );
 const EDITOR_ATTR = new RegExp(`\\s(?:${EDITORS}):[\\w.-]+\\s*=\\s*("[^"]*"|'[^']*')`, "g");
@@ -215,8 +215,12 @@ export function cleanSvg(markup: string, o: CleanOptions): string {
     .replace(/<!DOCTYPE[^[>]*>/gi, "")
     .replace(/<metadata\b[^>]*?(?:\/>|>[\s\S]*?<\/metadata\s*>)/gi, "")
     .replace(EDITOR_EL, "")
-    .replace(EDITOR_NS, "")
     .replace(EDITOR_ATTR, "");
+  // A prefix still in use must stay declared, or the file no longer opens.
+  const rest = s + kept.join("");
+  s = s.replace(EDITOR_NS, (all, prefix: string) =>
+    new RegExp(`[<\\s]${prefix}:`).test(rest) ? all : "",
+  );
 
   // Inside start tags: round numbers and tidy spaces.
   s = s.replace(

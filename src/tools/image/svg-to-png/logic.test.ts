@@ -150,6 +150,14 @@ describe("cleanSvg", () => {
     expect(cleanSvg("<svg/>", { decimals: 2 })).toBe("<svg/>");
   });
 
+  it("keeps the declaration of a prefix that is still used", () => {
+    const ai =
+      '<svg xmlns="http://www.w3.org/2000/svg" xmlns:i="urn:ai" xmlns:x="urn:x"><g i:extraneous="self"><path d="M1 1"/></g></svg>';
+    const out = cleanSvg(ai, { decimals: 2 });
+    expect(out).toContain('xmlns:i="urn:ai"');
+    expect(out).not.toContain("xmlns:x");
+  });
+
   it("handles Unicode", () => {
     expect(byteLength("é")).toBe(2);
     expect(
