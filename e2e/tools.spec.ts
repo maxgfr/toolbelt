@@ -46,6 +46,16 @@ for (const lang of ["en", "fr", "de"] as const) {
   });
 }
 
+for (const id of ["bytes", "units"]) {
+  test(`every copy button of ${id} has a name`, async ({ page }) => {
+    await openTool(page, id, "en");
+    const rows = page.locator(".tool-body tbody tr").filter({ has: page.locator(".btn") });
+    const count = await rows.count();
+    expect(count).toBeGreaterThan(5);
+    await expect(rows.getByRole("button", { name: "Copy", exact: true })).toHaveCount(count);
+  });
+}
+
 test("the home page lists and filters the tools", async ({ page }) => {
   await page.goto("./");
   await expect(page.locator(".card")).toHaveCount(TOOLS.length);

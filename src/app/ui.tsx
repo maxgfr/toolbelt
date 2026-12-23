@@ -231,11 +231,14 @@ export function CopyButton({
   size?: "sm" | "md";
 }) {
   const [done, setDone] = useState(false);
+  const name = tr(done ? S.copied : S.copy);
   return (
     <Button
       size={size}
       variant="ghost"
       icon={done ? "check" : "copy"}
+      // An icon alone (in a row of a table) still says what it does.
+      {...(label === "" ? { "aria-label": name, title: name } : {})}
       onClick={async () => {
         const ok = await copyText(typeof text === "function" ? text() : text);
         if (!ok) return toast(tr(S.copyFailed), "error");
