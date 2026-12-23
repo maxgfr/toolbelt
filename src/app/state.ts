@@ -233,21 +233,26 @@ export function snapshot(): Record<string, Json> {
 
 /**
  * Puts every value of the open tool back to its default, in the storage too: the shell then
- * mounts the tool again. What was there is set aside, unless a link's values already hide some.
+ * mounts the tool again. What was there is set aside; when a link's values already hide some, it
+ * is those, with the fields that a link never holds (a history).
  */
 export function resetTool(): void {
   keepLink();
   const before: Record<string, Json> = {};
+  const unshared: Record<string, Json> = {};
   let differs = false;
   for (const [k, e] of live) {
-    before[k] = e.sig.peek();
-    if (JSON.stringify(before[k]) !== JSON.stringify(e.initial)) differs = true;
+    const v = e.sig.peek();
+    before[k] = v;
+    if (!e.share) unshared[k] = v;
+    if (JSON.stringify(v) !== JSON.stringify(e.initial)) differs = true;
     e.sig.value = e.initial;
     e.write?.();
   }
   const hiddenByLink = aside.peek();
   beginTool(current, null);
-  if (hiddenByLink?.why === "link") aside.value = hiddenByLink;
+  if (hiddenByLink?.why === "link")
+    aside.value = { why: "link", values: { ...unshared, ...hiddenByLink.values } };
   else if (differs) aside.value = { why: "reset", values: before };
 }
 

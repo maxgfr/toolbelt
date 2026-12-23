@@ -92,6 +92,23 @@ test("a changed link leaves alone what another tab stored and links do not hold"
   expect(await stored(page, "calculator:history")).toBe(HISTORY);
 });
 
+test("going back after resetting a link brings the history back too", async ({ page }) => {
+  await page.goto("./#/");
+  await page.evaluate((h) => {
+    localStorage.setItem("toolbelt:calculator:text", '"9*9"');
+    localStorage.setItem("toolbelt:calculator:history", h);
+  }, HISTORY);
+  await page.goto(`./#/calculator?s=${link({ text: "6*7" })}`);
+  await expect(box(page)).toHaveValue("6*7");
+  await page.getByRole("button", { name: "Reset this tool" }).click();
+  await expect(box(page)).not.toHaveValue("6*7");
+  await expect.poll(() => stored(page, "calculator:history")).toBeNull();
+  await page.getByRole("button", { name: "Back to mine" }).click();
+  await expect(box(page)).toHaveValue("9*9");
+  await expect.poll(() => stored(page, "calculator:text")).toBe('"9*9"');
+  await expect.poll(() => stored(page, "calculator:history")).toBe(HISTORY);
+});
+
 test("a link shows what its sender saw, not the options of whoever opens it", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("toolbelt:json:sort", "true"));
   await page.goto(`./#/json?s=${link({ input: '{"b":1,"a":2}' })}`);
