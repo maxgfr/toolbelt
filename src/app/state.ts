@@ -20,7 +20,7 @@ interface Entry {
   initial: Json;
   share: boolean;
   /** Stores the value now (absent when the value is not persisted). */
-  write?: () => void;
+  write?: (() => void) | undefined;
 }
 
 /** Values that a shared link or a reset took the place of, for the tool page to offer back. */
