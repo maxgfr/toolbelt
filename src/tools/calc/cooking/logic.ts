@@ -198,22 +198,25 @@ const NICE: [number, string][] = [
   [1, ""],
 ];
 
-/** 1.5 → "1 ½", 0.333 → "⅓", 2.97 → "3": the nearest kitchen fraction. */
-export function toFraction(n: number): string {
+/**
+ * 1.5 → "1 ½", 0.333 → "⅓", 2.97 → "3": the nearest kitchen fraction. A quantity too small for
+ * one (a quarter of ¼) stays a decimal: rounding it to 0 would drop the ingredient.
+ */
+export function toFraction(n: number, decimalComma = false): string {
   if (!(n > 0)) return "0";
   let whole = Math.floor(n);
   const rest = n - whole;
   let best = NICE[0] as [number, string];
   for (const c of NICE) if (Math.abs(c[0] - rest) < Math.abs(best[0] - rest)) best = c;
   if (best[0] === 1) whole += 1;
-  if (!best[1]) return String(whole);
+  if (!best[1]) return whole ? String(whole) : toDecimal(n, decimalComma);
   return whole ? `${whole} ${best[1]}` : best[1];
 }
 
-/** A decimal with sensible precision: 375, 37.5, 3.75, 0.38. */
+/** A decimal with sensible precision: 375, 37.5, 3.75, 0.38, 0.063. */
 export function toDecimal(n: number, decimalComma: boolean): string {
   const digits = n >= 100 ? 0 : n >= 10 ? 1 : 2;
-  const s = String(Number(n.toFixed(digits)));
+  const s = String(Number(n > 0 && n < 0.1 ? n.toPrecision(2) : n.toFixed(digits)));
   return decimalComma ? s.replace(".", ",") : s;
 }
 
@@ -235,7 +238,8 @@ export function scaleRecipe(text: string, factor: number, decimalComma: boolean)
     const a = parseQuantity(q1);
     if (a === null) return { text: line, scaled: false };
     const frac = /[/½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/u.test(q1 + (q2 ?? ""));
-    const show = (x: number) => (frac ? toFraction(x) : toDecimal(x, decimalComma || /,/.test(q1)));
+    const comma = decimalComma || /,/.test(q1);
+    const show = (x: number) => (frac ? toFraction(x, comma) : toDecimal(x, comma));
     let out = show(a * factor);
     if (sep !== undefined && q2 !== undefined) {
       const b = parseQuantity(q2);

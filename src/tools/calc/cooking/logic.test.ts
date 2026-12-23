@@ -104,6 +104,14 @@ describe("recipe scaler", () => {
     ]);
   });
 
+  it("never scales a small quantity down to nothing", () => {
+    const small = (line: string, factor: number, comma = false) =>
+      scaleRecipe(line, factor, comma)[0]?.text;
+    expect(small("1/4 tsp saffron", 0.25)).toBe("0.063 tsp saffron");
+    expect(small("0.02 g saffron", 0.2)).toBe("0.004 g saffron");
+    expect(small("1/4 c. à café de sel", 0.2, true)).toBe("0,05 c. à café de sel");
+  });
+
   it("halves with French decimals", () => {
     const out = scaleRecipe("1,5 kg de pommes\n3 œufs\n20 cl de crème", 0.5, true).map(
       (l) => l.text,
