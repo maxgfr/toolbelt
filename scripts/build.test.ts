@@ -34,6 +34,67 @@ describe("build audit", () => {
     expect(sw).not.toMatch(/caches\.match\(/);
   });
 
+  it("keeps the files of the version before for a page still open on it", async () => {
+    const site = "https://site.example/toolbelt/";
+    const stores = new Map<string, Map<string, string>>([["other-site", new Map()]]);
+    let deployed = "";
+    const caches = {
+      keys: async () => [...stores.keys()],
+      delete: async (k: string) => stores.delete(k),
+      open: async (k: string) => {
+        const store = stores.get(k) ?? new Map<string, string>();
+        stores.set(k, store);
+        return {
+          addAll: async (files: string[]) => {
+            for (const f of files) store.set(new URL(f, site).href, deployed);
+          },
+          match: async (r: { url: string }) => store.get(r.url),
+        };
+      },
+    };
+    /** Installs and activates a version, and returns what then answers a request. */
+    const deploy = async (version: string, files: string[]) => {
+      deployed = version;
+      const on = new Map<string, (e: unknown) => void>();
+      const self = {
+        addEventListener: (type: string, f: (e: unknown) => void) => on.set(type, f),
+        skipWaiting: async () => {},
+        clients: { claim: async () => {} },
+      };
+      const network = async () => "network";
+      new Function("self", "caches", "fetch", "location", serviceWorker(files, version))(
+        self,
+        caches,
+        network,
+        new URL(site),
+      );
+      const fire = async (type: string, event: object = {}) => {
+        let done: unknown;
+        const wait = (p: unknown) => {
+          done = p;
+        };
+        on.get(type)?.({ ...event, waitUntil: wait, respondWith: wait });
+        return await done;
+      };
+      await fire("install");
+      await fire("activate");
+      return (path: string) =>
+        fire("fetch", { request: { method: "GET", url: new URL(path, site).href } });
+    };
+
+    await deploy("v1", ["assets/json-1.js"]);
+    const second = await deploy("v2", ["assets/json-2.js"]);
+    expect(await second("assets/json-1.js")).toBe("v1");
+    expect(await second("assets/json-2.js")).toBe("v2");
+    expect(await second("./")).toBe("v2");
+    expect(await second("assets/other.js")).toBe("network");
+    const third = await deploy("v3", ["assets/json-3.js"]);
+    expect(await third("assets/json-2.js")).toBe("v2");
+    // One version back is enough: the caches of the origin are shared.
+    expect(await third("assets/json-1.js")).toBe("network");
+    expect([...stores.keys()]).toEqual(["other-site", "toolbelt-v2", "toolbelt-v3"]);
+  });
+
   it("lists every tool in llms.txt", () => {
     const txt = llmsTxt();
     for (const t of TOOLS) expect(txt).toContain(`#/${t.id})`);

@@ -108,24 +108,25 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 // The origin (maxgfr.github.io) is shared with other sites: only touch toolbelt's own caches.
+// Those of earlier versions, oldest first.
+const earlier = () =>
+  caches.keys().then((keys) => keys.filter((k) => k.startsWith("toolbelt-") && k !== CACHE));
+// The version before this one stays: a page still open on it asks for its files, tool by tool.
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) =>
-        Promise.all(
-          keys.filter((k) => k.startsWith("toolbelt-") && k !== CACHE).map((k) => caches.delete(k)),
-        ),
-      )
+    earlier()
+      .then((keys) => Promise.all(keys.slice(0, -1).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
+const find = (cache, request) =>
+  caches.open(cache).then((c) => c.match(request, { ignoreSearch: true }));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin) return;
   e.respondWith(
-    caches
-      .open(CACHE)
-      .then((c) => c.match(e.request, { ignoreSearch: true }))
+    find(CACHE, e.request)
+      .then((hit) => hit || earlier().then((keys) => keys.length && find(keys.at(-1), e.request)))
       .then((hit) => hit || fetch(e.request)),
   );
 });
