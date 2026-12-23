@@ -27,15 +27,12 @@ export interface CsvTable {
 
 /** Header names made unique and non-empty: "", "id", "id" → "column1", "id", "id_2". */
 export function uniqueNames(names: string[]): string[] {
-  const seen = new Map<string, number>();
+  const used = new Set<string>();
   return names.map((raw, i) => {
-    let name = raw.trim() || `column${i + 1}`;
-    const n = seen.get(name) ?? 0;
-    seen.set(name, n + 1);
-    if (n) {
-      name = `${name}_${n + 1}`;
-      seen.set(name, 1);
-    }
+    const base = raw.trim() || `column${i + 1}`;
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    used.add(name);
     return name;
   });
 }

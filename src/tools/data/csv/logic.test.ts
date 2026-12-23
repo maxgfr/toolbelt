@@ -62,6 +62,13 @@ describe("csv", () => {
     expect(({} as Record<string, unknown>).b).toBeUndefined();
   });
 
+  it("never gives two columns the same name", () => {
+    expect(uniqueNames(["id", "id_2", "id"])).toEqual(["id", "id_2", "id_3"]);
+    expect(uniqueNames(["column2", ""])).toEqual(["column2", "column2_2"]);
+    const t = parseCsv("id,id_2,id\n1,2,3", ",", true);
+    expect(tableToJson(t, "objects", true, true)).toEqual([{ id: 1, id_2: 2, id_3: 3 }]);
+  });
+
   it("flattens nested JSON to dotted columns", () => {
     expect([...flatten({ a: { b: 1, c: { d: 2 } }, e: [1, 2], f: {} })]).toEqual([
       ["a.b", 1],
