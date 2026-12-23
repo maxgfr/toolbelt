@@ -1,5 +1,14 @@
 import { describe, expect, it } from "bun:test";
-import { COUNTRIES, findCountry, fromGross, fromNet, fromVat, rateFrom, totals } from "./logic";
+import {
+  COUNTRIES,
+  currencyOf,
+  findCountry,
+  fromGross,
+  fromNet,
+  fromVat,
+  rateFrom,
+  totals,
+} from "./logic";
 
 describe("VAT", () => {
   it("adds VAT to a price before tax", () => {
@@ -66,5 +75,15 @@ describe("VAT", () => {
       expect(c.name.de).toBeTruthy();
       for (const r of c.rates) expect(r.de).toBeTruthy();
     }
+  });
+
+  it("writes the prices of a country in its own currency", () => {
+    expect(currencyOf("uk")).toBe("GBP");
+    expect(currencyOf("ch")).toBe("CHF");
+    expect(currencyOf("ca")).toBe("CAD");
+    expect(currencyOf("ma")).toBe("MAD");
+    expect(currencyOf("fr")).toBe("EUR");
+    // The ids above are ids of the list, not names that fall back to the euro.
+    for (const id of ["uk", "ch", "ca", "ma", "fr"]) expect(findCountry(id).id).toBe(id);
   });
 });

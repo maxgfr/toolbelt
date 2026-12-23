@@ -216,6 +216,13 @@ export function findCountry(id: string): Country {
   return COUNTRIES.find((c) => c.id === id) ?? (COUNTRIES[0] as Country);
 }
 
+/** The currency invoices are written in there; the other countries of the list use the euro. */
+const OWN_CURRENCY: Record<string, string> = { ch: "CHF", uk: "GBP", ca: "CAD", ma: "MAD" };
+
+export function currencyOf(countryId: string): string {
+  return OWN_CURRENCY[countryId] ?? "EUR";
+}
+
 export interface Split {
   net: number;
   vat: number;

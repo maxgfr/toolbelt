@@ -17,6 +17,7 @@ import {
 } from "../_ui";
 import {
   COUNTRIES,
+  currencyOf,
   findCountry,
   fromGross,
   fromNet,
@@ -98,7 +99,6 @@ type Row = {
 const num = (s: string) => parseNumber(s);
 
 export default function Vat() {
-  const cur = useCurrency();
   const countrySig = useToolState("country", "");
   const rate = useToolState("rate", "auto");
   const amount = useToolState("amount", "100");
@@ -112,6 +112,7 @@ export default function Vat() {
   ]);
 
   const country = findCountry(countrySig.value || pick({ en: "uk", fr: "fr", de: "de" }));
+  const cur = useCurrency(currencyOf(country.id));
   const std = country.rates[0]?.rate ?? 20;
   const rateText = rate.value === "auto" ? String(std) : rate.value;
   const r = num(rateText);

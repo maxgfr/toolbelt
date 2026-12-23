@@ -48,10 +48,13 @@ export const CURRENCIES = [
   "KRW",
 ] as const;
 
-/** The tool's currency: EUR in French and German, USD in English, until the user picks one. */
-export function useCurrency() {
+/**
+ * The tool's currency until the user picks one: `suggested` when the tool knows better (the
+ * country of a VAT rate), else EUR in French and German, USD in English.
+ */
+export function useCurrency(suggested?: string) {
   const sig = useToolState("currency", "");
-  const code = sig.value || pick({ en: "USD", fr: "EUR", de: "EUR" });
+  const code = sig.value || suggested || pick({ en: "USD", fr: "EUR", de: "EUR" });
   return { sig, code };
 }
 
