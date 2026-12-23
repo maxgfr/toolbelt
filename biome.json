@@ -14,6 +14,7 @@
       "!public/models.json",
       "!public/examples",
       "!public/move.html",
+      "!public/about",
       "!skills/toolbelt/scripts/toolbelt.mjs",
       "!skills/**/*.md"
     ]

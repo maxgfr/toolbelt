@@ -29,7 +29,8 @@ function Brand() {
 
 function App() {
   const r = route.value;
-  if (r.name === "home") document.title = "toolbelt · everyday utilities in your browser";
+  if (r.name === "home")
+    document.title = "toolbelt: 100+ small online tools that run in your browser";
   return (
     <>
       <header class="topbar">

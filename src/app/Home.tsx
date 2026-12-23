@@ -1,6 +1,6 @@
 /** The home page: favorites, recent tools, then every tool by category, filtered by the search box. */
 import { useSignal } from "@preact/signals";
-import { fmt, tr } from "../i18n";
+import { fmt, pick as pickLang, tr } from "../i18n";
 import { S } from "../i18n/strings";
 import { CATEGORIES, findTool, searchTools, TOOLS } from "../tools/registry";
 import type { ToolMeta } from "../tools/types";
@@ -150,7 +150,10 @@ export function Home() {
           ))}
         </>
       )}
-      <p class="privacy muted small">{tr(S.privacy)}</p>
+      <p class="privacy muted small">
+        {tr(S.privacy)}{" "}
+        <a href={pickLang({ en: "./about/", fr: "./about/fr/", de: "./about/" })}>{tr(S.about)}</a>
+      </p>
     </main>
   );
 }

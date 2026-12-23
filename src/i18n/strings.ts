@@ -87,6 +87,7 @@ export const S = {
     "Pas de serveur, pas de pistage, fonctionne hors ligne. Ta saisie reste dans cet onglet (et dans le stockage du navigateur, pour la retrouver).",
     "Kein Server, kein Tracking, funktioniert offline. Deine Eingabe bleibt in diesem Tab (und im Speicher deines Browsers, damit du sie wiederfindest).",
   ),
+  about: l("About toolbelt", "À propos de toolbelt", "Über toolbelt"),
   tools: l("tools", "outils", "Werkzeuge"),
   copy: l("Copy", "Copier", "Kopieren"),
   copied: l("Copied", "Copié", "Kopiert"),

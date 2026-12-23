@@ -29,24 +29,52 @@ export const CSP = [
   "form-action 'none'",
 ].join("; ");
 
-const DESCRIPTION =
-  "Everyday utilities in your browser: character counter, text and file diff, JSON, YAML, CSV, Base64, hashes, UUIDs, regex, timestamps, cron, colors and more. Offline, nothing leaves your device.";
+const SITE = "https://toolbelt.maxgfr.fr/";
 
-function headInject(): string {
+const DESCRIPTION =
+  "Count characters, compare files, format JSON, decode a JWT, work out VAT or a loan, resize an image. The tools work offline and your input stays on your device.";
+
+/** What the site is, for search engines (schema.org). */
+const STRUCTURED_DATA = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "toolbelt",
+  url: SITE,
+  description: DESCRIPTION,
+  image: `${SITE}og.png`,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  inLanguage: ["en", "fr", "de"],
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+  sameAs: "https://github.com/maxgfr/toolbelt",
+  author: { "@type": "Person", name: "Maxime Golfier", url: "https://maxgfr.fr/" },
+};
+
+/** The tags the build adds to index.html, whose title is also the one of a shared link. */
+export function headInject(title: string): string {
   return [
     `<meta http-equiv="Content-Security-Policy" content="${CSP}" />`,
     `<meta name="referrer" content="no-referrer" />`,
     `<meta name="color-scheme" content="light dark" />`,
     `<meta name="theme-color" content="#0f766e" />`,
     `<meta name="description" content="${DESCRIPTION}" />`,
-    `<meta property="og:title" content="toolbelt" />`,
+    `<link rel="canonical" href="${SITE}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:site_name" content="toolbelt" />`,
+    `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${DESCRIPTION}" />`,
+    `<meta property="og:url" content="${SITE}" />`,
+    `<meta property="og:image" content="${SITE}og.png" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:locale" content="en_US" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
     `<link rel="icon" href="./icon.svg" type="image/svg+xml" />`,
     `<link rel="manifest" href="./manifest.webmanifest" />`,
+    `<script type="application/ld+json">${JSON.stringify(STRUCTURED_DATA)}</script>`,
   ].join("\n    ");
 }
-
-const SITE = "https://toolbelt.maxgfr.fr/";
 
 /** A plain-text index of the tools, for agents and search engines. */
 export function llmsTxt(): string {
@@ -83,20 +111,35 @@ async function listFiles(dir: string, base = dir): Promise<string[]> {
   return out.sort();
 }
 
-/** Throws if the HTML has an inline script, inline handler, inline style or external URL. */
+/**
+ * Throws if the HTML has an inline script, inline handler, inline style or external URL. Two tags
+ * that load nothing are allowed: the JSON-LD description of the site, and its canonical address.
+ */
 export function auditHtml(html: string, page = "index.html"): void {
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const attrs = m[1] ?? "";
     const body = (m[2] ?? "").trim();
+    if (attrs === ' type="application/ld+json"') {
+      JSON.parse(body);
+      continue;
+    }
     if (!/\bsrc\s*=/.test(attrs) || body.length > 0) fail(`inline <script> found in ${page}`);
   }
   if (/\son[a-z]+\s*=/i.test(html)) fail(`inline event handler found in ${page}`);
   if (/<style\b/i.test(html)) fail(`inline <style> found in ${page}`);
-  for (const m of html.matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/gi)) {
+  const canonical = `<link rel="canonical" href="${SITE}" />`;
+  for (const m of html.replace(canonical, "").matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/gi)) {
     const url = m[1] ?? "";
     if (/^(?:[a-z]+:)?\/\//i.test(url)) fail(`external URL in ${page}: ${url}`);
     if (url.startsWith("/")) fail(`absolute path in ${page} (works under no other base): ${url}`);
   }
+}
+
+/** Files the service worker leaves to the network. */
+export function isOnlineOnly(file: string): boolean {
+  return (
+    file.startsWith("about/") || ["move.html", "robots.txt", "sitemap.xml", "og.png"].includes(file)
+  );
 }
 
 /** A cache-first service worker that precaches the given files, versioned by their content. */
@@ -168,13 +211,14 @@ export async function build(opts: BuildOptions = {}): Promise<{ outdir: string; 
   let html = await readFile(path, "utf8");
   if (!/<meta charset="utf-8"\s*\/?>/i.test(html))
     fail("index.html must start with <meta charset>");
-  html = html.replace(/(<meta charset="utf-8"\s*\/?>)/i, `$1\n    ${headInject()}`);
+  const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? fail("index.html has no <title>");
+  html = html.replace(/(<meta charset="utf-8"\s*\/?>)/i, `$1\n    ${headInject(title)}`);
   auditHtml(html);
   await writeFile(path, html);
 
   // 4. The service worker, over everything else. Not move.html: it copies the data of the old
-  // address, which takes the network anyway.
-  const files = (await listFiles(outdir)).filter((f) => f !== "index.html" && f !== "move.html");
+  // address, which takes the network anyway. Nor the pages and files meant for search engines.
+  const files = (await listFiles(outdir)).filter((f) => f !== "index.html" && !isOnlineOnly(f));
   const hash = createHash("sha256");
   for (const f of [...files, "index.html"]) hash.update(f).update(await readFile(join(outdir, f)));
   await writeFile(join(outdir, "sw.js"), serviceWorker(files, hash.digest("hex").slice(0, 12)));

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>About toolbelt: what is in it and where your data goes</title>
+<meta name="description" content="The kinds of tools toolbelt holds, how to find one, what the browser remembers, the one case where text can leave your device, and how to use it offline.">
+<link rel="canonical" href="https://toolbelt.maxgfr.fr/about/">
+<link rel="alternate" hreflang="en" href="https://toolbelt.maxgfr.fr/about/">
+<link rel="alternate" hreflang="fr" href="https://toolbelt.maxgfr.fr/about/fr/">
+<link rel="alternate" hreflang="x-default" href="https://toolbelt.maxgfr.fr/about/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="toolbelt">
+<meta property="og:title" content="About toolbelt: what is in it and where your data goes">
+<meta property="og:description" content="The kinds of tools toolbelt holds, how to find one, what the browser remembers, the one case where text can leave your device, and how to use it offline.">
+<meta property="og:url" content="https://toolbelt.maxgfr.fr/about/">
+<meta property="og:image" content="https://toolbelt.maxgfr.fr/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"toolbelt","url":"https://toolbelt.maxgfr.fr/","description":"The kinds of tools toolbelt holds, how to find one, what the browser remembers, the one case where text can leave your device, and how to use it offline.","image":"https://toolbelt.maxgfr.fr/og.png","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["en","fr","de"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":"https://github.com/maxgfr/toolbelt","author":{"@type":"Person","name":"Maxime Golfier","url":"https://maxgfr.fr/"}}</script>
+<link rel="icon" href="../icon.svg">
+<style>
+:root{color-scheme:light dark;--accent:#0f766e;--bg:#fff;--fg:#17181c;--soft:#5a5d66;--line:#e3e4e8}
+@media (prefers-color-scheme:dark){:root{--accent:color-mix(in oklab,#0f766e 45%,#fff);--bg:#121317;--fg:#eceded;--soft:#a5a8b1;--line:#2b2d34}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:1.0625rem/1.6 system-ui,sans-serif}
+main,header,footer{max-width:42rem;margin:0 auto;padding:0 1.25rem}header{display:flex;align-items:center;gap:.75rem;padding-top:2rem}
+header img{width:2.5rem;height:2.5rem;border-radius:.5rem}header a.name{color:inherit;font-weight:600;text-decoration:none}header a.lang{margin-left:auto}
+h1{font-size:clamp(1.75rem,1.3rem + 2vw,2.5rem);line-height:1.15;letter-spacing:-.02em;margin:2.5rem 0 1rem;text-wrap:balance}
+h2{font-size:1.25rem;line-height:1.3;margin:2.5rem 0 .5rem}h3{font-size:1.0625rem;margin:1.25rem 0 .25rem}p{margin:.5rem 0;text-wrap:pretty}ul{padding-left:1.25rem}li{margin:.25rem 0}
+a{color:var(--accent);text-underline-offset:.2em}a:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:.25rem}
+a.open{display:inline-block;margin:1.25rem 0;padding:.75rem 1.25rem;border-radius:.625rem;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+footer{margin-top:3rem;padding-top:1.25rem;padding-bottom:3rem;border-top:1px solid var(--line);color:var(--soft)}
+</style>
+</head>
+<body>
+<header><img src="../icon.svg" alt="" width="40" height="40"><a class="name" href="../">toolbelt</a><a class="lang" hreflang="fr" lang="fr" href="fr/">En français</a></header>
+<main>
+<h1>A page of small tools for everyday jobs</h1>
+<p>toolbelt gathers more than a hundred small tools on one page. You open one, paste or type something, and read the result. There is no account to create.</p>
+<p>The work is done by your browser. The site has no server that receives your input, and it keeps no statistics about you.</p>
+<p><a class="open" href="../">Open toolbelt</a></p>
+<h2>What you will find</h2>
+<ul>
+<li>Text: count words and characters, compare two texts or files, change case, clean a list, test a regular expression.</li>
+<li>Encoding and cryptography: Base64, hashes, JWT, UUID, passwords, QR codes, certificates.</li>
+<li>Data: format and check JSON, convert between JSON, YAML, TOML, CSV and XML, tidy up SQL.</li>
+<li>Time and numbers: timestamps, time zones, cron expressions, units, percentages.</li>
+<li>Web and design: colours and contrast, subnets, HTTP codes, gradients, shadows, palettes.</li>
+<li>Images: convert, resize, crop, read or remove EXIF data, make a favicon.</li>
+<li>Everyday sums: VAT, loans, savings, bill splitting, fuel, grades.</li>
+<li>Timers, dice, a metronome, an instrument tuner, and tests for the camera, screen and keyboard.</li>
+</ul>
+<h2>Finding a tool</h2>
+<p>Type a word in the search box on the home page. From inside a tool, press Ctrl+K, or Cmd+K on a Mac. The search understands English, French and German names. A star keeps a tool at the top of the page, and the last ones you opened are listed under it.</p>
+<p>Each tool has its own link, which you can bookmark.</p>
+<h2>What is remembered, and what is shared</h2>
+<p>A tool keeps your last input in the storage of your browser, so it is there when you come back. Passwords, keys, tokens, curl commands and .env files are never kept.</p>
+<p>You can copy a link that contains your input. It sits after the # sign, a part of the address that browsers do not send to the site. Anyone who gets the link can read it, so treat it like the text itself.</p>
+<p>Images, the camera and the microphone are handled on the device, and nothing is recorded or uploaded.</p>
+<h2>The exception</h2>
+<p>The tool that reads text aloud uses the voices of your browser. Some of them are marked &quot;online&quot;: with one of those, the browser may send the text to the service behind the voice. The tool warns you when you pick one.</p>
+<h2>Limits</h2>
+<p>The salary calculator covers France, and its results are estimates based on average rates. A payslip or a bank offer remains the reference for real amounts.</p>
+<p>Very large inputs may be too big to be remembered or to fit in a link; the page tells you when that happens. This about page exists in English and French, while the tools are also in German.</p>
+<h2>Questions</h2>
+<h3>Does it work without a connection?</h3>
+<p>Yes. After the first visit the browser holds a copy of the whole toolbox, including the tools you have not opened yet. You can also install the page as an app.</p>
+<h3>Can I paste confidential text?</h3>
+<p>The page is served with a rule that forbids requests to other sites, and your input is not sent to this one. On a shared computer, remember that most tools keep their last input in the browser: use the reset button when you are done.</p>
+<h3>Can I use the tools from a terminal?</h3>
+<p>Most of them. The repository holds a command line script that runs with Node, offline, and that coding agents can use as a skill. A few, such as image conversion, stay in the browser.</p>
+<h3>Is it free?</h3>
+<p>Yes, and the source code is published under the MIT licence.</p>
+</main>
+<footer>
+<p><a href="https://github.com/maxgfr/toolbelt">Source code on GitHub</a>. Made by <a href="https://maxgfr.fr/">Maxime Golfier</a>.</p>
+<p>Other apps: <a href="https://csv-ai-analyzer.maxgfr.fr/">CSV AI Analyzer</a>, <a href="https://genpass.maxgfr.fr/">genpass</a>, <a href="https://ephemeral.maxgfr.fr/">Ephemeral</a>.</p>
+</footer>
+</body>
+</html>

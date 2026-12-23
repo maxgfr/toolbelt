@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { TOOLS } from "../src/tools/registry";
-import { auditHtml, CSP, llmsTxt, serviceWorker } from "./build";
+import { auditHtml, CSP, headInject, isOnlineOnly, llmsTxt, serviceWorker } from "./build";
 
 describe("build audit", () => {
   it("refuses inline scripts, handlers, styles and external URLs", () => {
@@ -12,6 +12,26 @@ describe("build audit", () => {
     );
     expect(() => auditHtml('<link href="/abs.css">')).toThrow("absolute path");
     expect(() => auditHtml('<script type="module" src="./index.js"></script>')).not.toThrow();
+  });
+
+  it("describes the site to search engines, and allows only that", () => {
+    const head = headInject("A title");
+    expect(() => auditHtml(head)).not.toThrow();
+    expect(head).toContain('<link rel="canonical" href="https://toolbelt.maxgfr.fr/" />');
+    expect(head.match(/<meta name="description"/g)).toHaveLength(1);
+    expect(() => auditHtml('<link rel="canonical" href="https://other.example/" />')).toThrow(
+      "external URL",
+    );
+    expect(() => auditHtml('<script type="application/ld+json">alert(1)</script>')).toThrow();
+    expect(() => auditHtml('<script type="text/javascript">alert(1)</script>')).toThrow(
+      "inline <script>",
+    );
+  });
+
+  it("leaves the pages for search engines out of the offline copy", () => {
+    for (const f of ["about/index.html", "about/fr/index.html", "robots.txt", "sitemap.xml"])
+      expect(isOnlineOnly(f)).toBe(true);
+    expect(isOnlineOnly("assets/about-1a2b.js")).toBe(false);
   });
 
   it("allows no eval, no inline code and no network beyond the site", () => {
