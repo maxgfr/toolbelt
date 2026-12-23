@@ -81,7 +81,7 @@ describe.if(hasNode)("bundle (node skills/toolbelt/scripts/toolbelt.mjs)", () =>
 
   test("link round trip", () => {
     const r = node(["link", "counter", "--set", "text=hello"]);
-    expect(r.stdout).toMatch(/^https:\/\/maxgfr\.github\.io\/toolbelt\/#\/counter\?s=[\w-]+\n$/);
+    expect(r.stdout).toMatch(/^https:\/\/toolbelt\.maxgfr\.fr\/#\/counter\?s=[\w-]+\n$/);
   });
 
   test("a browser-only tool prints its link", () => {
