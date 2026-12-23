@@ -29,6 +29,16 @@ describe("markdown", () => {
     expect(tableOfContents("")).toBe("");
   });
 
+  it("keeps the underscores and stars of a heading that are not emphasis", () => {
+    const md = "# The `__init__` method\n\n# my_env_var\n\n# 2 * 3\n\n# _Soft_ [link](x.md)";
+    expect(headings(md)).toEqual([
+      { depth: 1, text: "The __init__ method", slug: "the-__init__-method" },
+      { depth: 1, text: "my_env_var", slug: "my_env_var" },
+      { depth: 1, text: "2 * 3", slug: "2--3" },
+      { depth: 1, text: "Soft link", slug: "soft-link" },
+    ]);
+  });
+
   it("builds a table of contents with GitHub anchors", () => {
     const md = "# Intro\n\n## Getting *started*\n\n## Getting started\n\n### Café & co.";
     expect(headings(md).map((h) => h.slug)).toEqual([

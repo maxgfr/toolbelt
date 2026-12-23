@@ -3,7 +3,7 @@
  * contents with GitHub-style anchors. Sanitizing is done by the view with
  * DOMPurify, which needs a DOM.
  */
-import { Marked, type Tokens } from "marked";
+import { Marked, type Token, type Tokens } from "marked";
 
 export interface MarkdownOptions {
   gfm: boolean;
@@ -29,12 +29,15 @@ export function githubSlug(text: string): string {
     .replace(/\s/g, "-");
 }
 
-/** Plain text of inline markdown (for heading titles): drops emphasis, code ticks and link targets. */
-function plain(s: string): string {
-  return s
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/[*_`~]/g, "")
-    .trim();
+/** The text of inline tokens (for heading titles): no emphasis marks, code ticks, tags or link targets. */
+function plain(tokens: Token[]): string {
+  return tokens
+    .map((t) => {
+      if (t.type === "html") return "";
+      if ("tokens" in t && t.tokens?.length) return plain(t.tokens);
+      return "text" in t ? String(t.text) : "";
+    })
+    .join("");
 }
 
 export function headings(md: string): Heading[] {
@@ -43,7 +46,7 @@ export function headings(md: string): Heading[] {
   for (const t of new Marked().lexer(md)) {
     if (t.type !== "heading") continue;
     const h = t as Tokens.Heading;
-    const text = plain(h.text);
+    const text = plain(h.tokens).trim();
     const base = githubSlug(text);
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
