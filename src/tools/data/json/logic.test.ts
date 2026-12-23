@@ -41,6 +41,20 @@ describe("json", () => {
     );
   });
 
+  it("does not take a key or a string for a number it kept", () => {
+    const format = (text: string) => {
+      const r = parseJson(text);
+      return r.ok ? formatJson(r.value, "min", false, text) : "";
+    };
+    // The same characters, each spelled with other escapes.
+    expect(format('{"\\u0000\\u006eumber:0":1,"id":9007199254740993}')).toBe(
+      '{"\\u0000number:0":1,"id":9007199254740993}',
+    );
+    expect(format('["\\u0000num\\u0062er:0",9007199254740993,"\\u0000number_:0"]')).toBe(
+      '["\\u0000number:0",9007199254740993,"\\u0000number_:0"]',
+    );
+  });
+
   it("keeps a __proto__ key when sorting", () => {
     const r = parseJson('{"b":1,"__proto__":{"x":1}}');
     expect(r.ok && formatJson(r.value, "min", true)).toBe('{"__proto__":{"x":1},"b":1}');

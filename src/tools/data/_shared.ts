@@ -1,5 +1,6 @@
 /** Small helpers shared by the data tools: safe keys, scalar inference, JSON paths, previews. */
 import { locale } from "../../i18n";
+import { ExactNumber, stringifyExact } from "./_exact";
 
 export type Path = (string | number)[];
 
@@ -11,7 +12,13 @@ export interface Located {
 }
 
 export function isPlainObject(v: unknown): v is Record<string, unknown> {
-  return typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof Date);
+  return (
+    typeof v === "object" &&
+    v !== null &&
+    !Array.isArray(v) &&
+    !(v instanceof Date) &&
+    !(v instanceof ExactNumber)
+  );
 }
 
 /** Sets a key as an own property, even `__proto__` (no prototype pollution from user input). */
@@ -61,7 +68,7 @@ export function formatPath(path: Path): string {
 /** A one-line JSON preview of a value, cut at `max` characters. */
 export function preview(value: unknown, max = 120): string {
   if (value === undefined) return "";
-  const s = JSON.stringify(value) ?? String(value);
+  const s = stringifyExact(value) ?? String(value);
   return s.length > max ? `${s.slice(0, max - 1)}…` : s;
 }
 
