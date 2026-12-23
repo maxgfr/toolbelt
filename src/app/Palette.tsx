@@ -28,6 +28,8 @@ export function Palette() {
   useEffect(() => {
     const d = ref.current;
     if (d && !d.open) d.showModal();
+    // Closing it before it is removed gives the focus back to where it was.
+    return () => d?.close();
   }, []);
 
   function close() {
