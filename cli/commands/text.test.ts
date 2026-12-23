@@ -62,6 +62,17 @@ describe("diff", () => {
     expect(r.code).toBe(1);
     expect(r.stdout).toMatch(/Changed lines:\s+1/);
   });
+  it("tells apart inputs that only differ by their line breaks", async () => {
+    const final = ["diff", "--a", "x\n", "--b", "x"];
+    expect(await ok(final)).toContain("\\ No newline at end of file");
+    expect(await ok([...final, "--format", "lines"])).toBe(
+      "  x\n\\ Line breaks: final line break removed\n",
+    );
+    expect(await ok(["diff", "--a", "x\r\n", "--b", "x\n", "--format", "summary"])).toMatch(
+      /Line breaks:\s+not of the same kind/,
+    );
+    expect(await ok([...final, "--ignore-whitespace"])).toContain("identical");
+  });
   it("fails with one input or a missing file", async () => {
     expect(await fails(["diff", "--a", "x"], 2)).toContain("two inputs");
     expect(await fails(["diff", join(dir, "nope.txt"), join(dir, "nope2.txt")])).toContain(

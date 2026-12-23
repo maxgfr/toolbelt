@@ -75,6 +75,16 @@ test("the palette jumps to a tool", async ({ page }) => {
   await expect(page).toHaveURL(/#\/json$/);
 });
 
+test("two texts that only differ by the final line break are not identical", async ({ page }) => {
+  await page.goto("./#/diff");
+  await page.locator("textarea").nth(0).fill("a\n");
+  await page.locator("textarea").nth(1).fill("a");
+  await expect(page.locator(".diff-summary")).toContainText("The final line break was removed.");
+  await expect(page.getByRole("button", { name: "Download .patch" })).toBeEnabled();
+  await page.locator("textarea").nth(1).fill("a\n");
+  await expect(page.locator(".diff-same-note")).toBeVisible();
+});
+
 test("the counter counts", async ({ page }) => {
   await page.goto("./#/counter");
   await page.locator("textarea").fill("Hello world. How are you?\n\nFine!");

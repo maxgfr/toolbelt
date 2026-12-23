@@ -105,7 +105,8 @@
 }
 .diff-summary {
   display: flex;
-  gap: 14px;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   font-weight: 560;
 }
 .add-text {

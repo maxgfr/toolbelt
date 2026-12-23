@@ -5,9 +5,11 @@ import { fmt, l, tr } from "../../../i18n";
 import {
   foldRows,
   inlineDiff,
+  lineBreakChanges,
   lineRows,
   type Piece,
   type Row,
+  showBreaks,
   summarize,
   unifiedPatch,
 } from "./logic";
@@ -51,6 +53,24 @@ const T = {
   changed: l("changed", "modifiées", "geändert"),
   lines: l("lines", "lignes", "Zeilen"),
   hidden: l("unchanged lines", "lignes identiques", "unveränderte Zeilen"),
+};
+
+const BREAKS = {
+  "final-added": l(
+    "A final line break was added.",
+    "Un saut de ligne final a été ajouté.",
+    "Ein abschließender Zeilenumbruch wurde hinzugefügt.",
+  ),
+  "final-removed": l(
+    "The final line break was removed.",
+    "Le saut de ligne final a été supprimé.",
+    "Der abschließende Zeilenumbruch wurde entfernt.",
+  ),
+  style: l(
+    "The line breaks are not of the same kind (CRLF, LF or CR).",
+    "Les sauts de ligne ne sont pas du même type (CRLF, LF ou CR).",
+    "Die Zeilenumbrüche sind nicht von derselben Art (CRLF, LF oder CR).",
+  ),
 };
 
 function Pieces({ pieces, cls }: { pieces: Piece[]; cls: string }) {
@@ -170,6 +190,7 @@ export default function Diff() {
   }));
   const rows = useComputed(() => lineRows(a.value, b.value, opts.value));
   const sum = useComputed(() => summarize(rows.value));
+  const breaks = useComputed(() => lineBreakChanges(a.value, b.value, opts.value));
   const inline = useComputed(() =>
     mode.value === "word" || mode.value === "char"
       ? inlineDiff(a.value, b.value, mode.value, opts.value)
@@ -180,7 +201,7 @@ export default function Diff() {
   );
 
   const s = sum.value;
-  const identical = s.added + s.removed + s.changed === 0;
+  const identical = s.added + s.removed + s.changed + breaks.value.length === 0;
   const empty = !a.value && !b.value;
 
   return (
@@ -293,6 +314,9 @@ export default function Diff() {
             <span class="muted">
               ~{fmt(s.changed)} {tr(T.changed)}
             </span>
+            {breaks.value.map((c) => (
+              <span key={c}>{tr(BREAKS[c])}</span>
+            ))}
           </p>
           {mode.value === "split" && (
             <div class="diff-wrap">
@@ -311,7 +335,7 @@ export default function Diff() {
                   p.text
                 ) : (
                   <mark key={i} class={p.kind === "add" ? "hl-add" : "hl-del"}>
-                    {p.text}
+                    {showBreaks(p.text)}
                   </mark>
                 ),
               )}

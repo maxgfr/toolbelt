@@ -34,6 +34,38 @@ export function splitLines(text: string): string[] {
   return lines;
 }
 
+export type BreakChange = "final-added" | "final-removed" | "style";
+
+/**
+ * What changed in the line breaks themselves, which the rows do not show: the one that ends the
+ * text, or their kind (CRLF, LF, CR). Nothing when whitespace is ignored.
+ */
+export function lineBreakChanges(a: string, b: string, o: DiffOptions): BreakChange[] {
+  if (o.ignoreWhitespace) return [];
+  const out: BreakChange[] = [];
+  const la = splitLines(a).length;
+  const lb = splitLines(b).length;
+  const finalA = /[\r\n]$/.test(a);
+  const finalB = /[\r\n]$/.test(b);
+  // Against an empty text, the lines themselves are the change.
+  if (finalA !== finalB && (la === lb || (la > 0 && lb > 0)))
+    out.push(finalB ? "final-added" : "final-removed");
+  const xa: string[] = a.match(/\r\n|\r|\n/g) ?? [];
+  const xb: string[] = b.match(/\r\n|\r|\n/g) ?? [];
+  const n = Math.min(xa.length, xb.length);
+  const style =
+    la === lb
+      ? xa.slice(0, n).some((x, i) => x !== xb[i])
+      : n > 0 && (xa.some((x) => !xb.includes(x)) || xb.some((x) => !xa.includes(x)));
+  if (style) out.push("style");
+  return out;
+}
+
+/** The line breaks of a changed piece made visible: "↵" for LF, "␍" for CR. */
+export function showBreaks(text: string): string {
+  return text.replace(/\r/g, "␍").replace(/\n/g, "↵\n");
+}
+
 function normalizer(o: DiffOptions): (s: string) => string {
   return (s) => {
     let v = o.ignoreWhitespace ? s.trim().replace(/\s+/g, " ") : s;

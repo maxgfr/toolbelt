@@ -2,6 +2,12 @@
 import { kv, table } from "../format";
 import { CliError, type CommandGroup, UsageError } from "../types";
 
+const LINE_BREAKS = {
+  "final-added": "final line break added",
+  "final-removed": "final line break removed",
+  style: "not of the same kind (CRLF, LF or CR)",
+};
+
 export const group: CommandGroup = {
   category: "text",
   commands: [
@@ -123,7 +129,7 @@ export const group: CommandGroup = {
           throw new UsageError(`unexpected argument "${files[0]}" (diff takes two inputs)`);
         const a = A.text;
         const b = B.text;
-        const { lineRows, summarize, inlineDiff, unifiedPatch } = await import(
+        const { lineBreakChanges, lineRows, summarize, inlineDiff, unifiedPatch } = await import(
           "../../src/tools/text/diff/logic"
         );
         const o = {
@@ -132,7 +138,9 @@ export const group: CommandGroup = {
         };
         const rows = lineRows(a, b, o);
         const sum = summarize(rows);
-        const differs = sum.added + sum.removed + sum.changed > 0;
+        const lineBreaks = lineBreakChanges(a, b, o);
+        const breakNotes = lineBreaks.map((c) => LINE_BREAKS[c]);
+        const differs = sum.added + sum.removed + sum.changed + lineBreaks.length > 0;
         const code = ctx.bool("exit-code") && differs ? 1 : 0;
         const format = ctx.str("format", "unified");
         if (format === "words" || format === "chars") {
@@ -152,9 +160,10 @@ export const group: CommandGroup = {
                   ["Removed lines", sum.removed],
                   ["Changed lines", sum.changed],
                   ["Unchanged lines", sum.same],
+                  ["Line breaks", breakNotes.join(", ") || undefined],
                 ])
               : "The inputs are identical.",
-            json: { identical: !differs, ...sum },
+            json: { identical: !differs, ...sum, lineBreaks },
             code,
           };
         if (format === "lines") {
@@ -167,13 +176,14 @@ export const group: CommandGroup = {
               if (r.kind === "add") return [`+ ${rr}`];
               return [`- ${l}`, `+ ${rr}`];
             })
+            .concat(breakNotes.map((n) => `\\ Line breaks: ${n}`))
             .join("\n");
-          return { text, json: { identical: !differs, summary: sum, rows }, code };
+          return { text, json: { identical: !differs, summary: sum, lineBreaks, rows }, code };
         }
         const patch = differs ? unifiedPatch(a, b, A.name, B.name, ctx.num("context", 3)) : "";
         return {
           text: differs ? patch : "The inputs are identical.",
-          json: { identical: !differs, summary: sum, patch },
+          json: { identical: !differs, summary: sum, lineBreaks, patch },
           code,
         };
       },
