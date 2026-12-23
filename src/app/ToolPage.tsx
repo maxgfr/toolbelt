@@ -8,15 +8,34 @@ import type { ToolMeta } from "../tools/types";
 import { clearShared } from "./router";
 import { decodeShare, encodeShare, MAX_LINK } from "./share";
 import {
+  aside,
   beginTool,
   favorites,
   markRecent,
   notRemembered,
+  putBack,
   resetTool,
   snapshot,
   toggleFavorite,
 } from "./state";
-import { copyText, Icon, IconButton, toast } from "./ui";
+import { Button, copyText, Icon, IconButton, toast } from "./ui";
+
+const RETRIED = "toolbelt:retried";
+
+/**
+ * The code of a tool is loaded when it is opened, so a page left open across an update asks for a
+ * file that is gone. One reload gets the new version; a second failure is a real one.
+ */
+function reloadOnce(id: string): boolean {
+  try {
+    if (!navigator.onLine || sessionStorage.getItem(RETRIED) === id) return false;
+    sessionStorage.setItem(RETRIED, id);
+  } catch {
+    return false;
+  }
+  location.reload();
+  return true;
+}
 
 type Loaded = { id: string; View: ComponentType } | { id: string; error: true };
 
@@ -36,12 +55,17 @@ export function ToolPage({ id, shared }: { id: string; shared: string | null }) 
       try {
         const mod = await tool.load();
         if (!live) return;
-        beginTool(tool.id, state);
-        if (shared) clearShared(tool.id);
+        beginTool(tool.id, state, () => clearShared(tool.id));
+        if (shared) clearShared(tool.id, state && shared);
+        if (shared && !state) toast(tr(S.badLink), "error", 6000);
         setLoaded({ id: tool.id, View: mod.default });
+        try {
+          sessionStorage.removeItem(RETRIED);
+        } catch {}
       } catch (err) {
+        if (!live || reloadOnce(tool.id)) return;
         console.error(err);
-        if (live) setLoaded({ id: tool.id, error: true });
+        setLoaded({ id: tool.id, error: true });
       }
     })();
     return () => {
@@ -63,11 +87,26 @@ export function ToolPage({ id, shared }: { id: string; shared: string | null }) 
         tool={tool}
         onReset={() => {
           resetTool();
-          beginTool(tool.id, null);
           setEpoch((e) => e + 1);
         }}
       />
       <div class="tool-body">
+        <div class="aside" role="status">
+          {aside.value && loaded?.id === tool.id && (
+            <p class="aside-note">
+              <span>{tr(aside.value.why === "link" ? S.asideLink : S.asideReset)}</span>
+              <Button
+                size="sm"
+                onClick={() => {
+                  putBack();
+                  setEpoch((e) => e + 1);
+                }}
+              >
+                {tr(aside.value.why === "link" ? S.asideLinkBack : S.asideResetBack)}
+              </Button>
+            </p>
+          )}
+        </div>
         {notRemembered.value && (
           <p class="error-note" role="status">
             {tr(notRemembered.value === "large" ? S.inputTooLarge : S.inputNotStored)}

@@ -484,6 +484,22 @@ input[type="range"] {
   gap: 4px;
 }
 
+/* An empty announcement must not take a gap of the column. */
+.aside:empty {
+  margin-bottom: -16px;
+}
+.aside-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+}
 .error-note {
   padding: 8px 12px;
   border-radius: 8px;

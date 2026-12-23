@@ -33,9 +33,11 @@ and German: the language of your browser, or English; a choice in the header lis
 - **⌘K / Ctrl+K** jumps to any tool by name, in English, French or German (`diff`, `compter`, `Zeitzone`…).
 - **Files**: drop a file on any text box, or open one; results can be copied or downloaded.
 - **Your input stays**: each tool remembers what you typed (in your browser's storage), except
-  secrets: passwords, keys, tokens and `.env` files are never stored.
+  secrets: passwords, keys, tokens, curl commands and `.env` files are never stored. The reset
+  button can be undone.
 - **Share a link**: the link button puts the tool's input in the URL fragment, compressed. The
-  fragment is never sent to a server; whoever opens the link sees the same input.
+  fragment is never sent to a server; whoever opens the link sees the same input,
+  and can go back to their own.
 - **Camera, microphone, images**: the device tests, the tuner and the image tools work on the
   device; nothing is recorded or uploaded.
 - **Favorites and recent tools** on the home page, light and dark themes, installable as an app.
@@ -51,6 +53,7 @@ npx skills add maxgfr/toolbelt
 ```
 
 Then ask, for example:
+
 - "Decode this JWT and tell me when it expires: eyJhbGciOi…"
 - "Diff config.old.yaml and config.yaml, then give me a toolbelt link to see it side by side."
 

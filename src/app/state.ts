@@ -2,7 +2,8 @@
  * Tool state. `useToolState(key, initial)` is a signal that:
  *  - is remembered in localStorage per tool (unless `persist: false`, for secrets),
  *  - goes into the share link (unless `share: false`),
- *  - starts from a shared link's value when the tool is opened from one.
+ *  - starts from a shared link's value when the tool is opened from one. The link's values are
+ *    stored at the first change only, and the ones they take the place of can be put back.
  *
  * toolbelt shares its origin (maxgfr.github.io) with other sites, and with them one
  * localStorage quota of a few MB: a value larger than `MAX_PERSISTED` is not remembered
@@ -18,7 +19,16 @@ interface Entry {
   sig: Signal<Json>;
   initial: Json;
   share: boolean;
+  /** Stores the value now (absent when the value is not persisted). */
+  write?: () => void;
 }
+
+/** Values that a shared link or a reset took the place of, for the tool page to offer back. */
+export interface Aside {
+  why: "link" | "reset";
+  values: Record<string, Json>;
+}
+export const aside = signal<Aside | null>(null);
 
 /** Longest JSON value remembered per input, in characters (about 100 KB of UTF-16). */
 export const MAX_PERSISTED = 50_000;
@@ -49,7 +59,12 @@ export function persistPlan(
 
 let current = "";
 const live = new Map<string, Entry>();
-let pending: Record<string, Json> | null = null;
+/** The user's own values behind the ones of the open link. */
+let hidden: Record<string, Json> = {};
+/** What the open tool starts from instead of the storage: a link, or values being put back. */
+let pending: { from: "link" | "aside"; values: Record<string, Json> } | null = null;
+/** Set while the tool shows a link that nobody changed yet: nothing is stored until then. */
+let onLinkChanged: (() => void) | null = null;
 /** Writes waiting for their debounce; flushed when the page is hidden or closed. */
 const unsaved = new Set<() => void>();
 
@@ -63,13 +78,50 @@ if (typeof window !== "undefined") {
   });
 }
 
-/** Called by the shell when a tool page mounts. */
-export function beginTool(id: string, shared: Record<string, Json> | null): void {
+/**
+ * Called by the shell when a tool page mounts. `onChanged` is called when the values of a shared
+ * link are changed for the first time: from then on they are the tool's own, and stored.
+ */
+export function beginTool(
+  id: string,
+  shared: Record<string, Json> | null,
+  onChanged: () => void = () => {},
+): void {
   current = id;
   live.clear();
-  pending = shared;
+  pending = shared && { from: "link", values: shared };
+  onLinkChanged = shared && onChanged;
   failing.clear();
   notRemembered.value = null;
+  aside.value = null;
+  hidden = {};
+}
+
+/** The link's values become the tool's own: all of them are stored, once. */
+function keepLink(): void {
+  const changed = onLinkChanged;
+  if (!changed) return;
+  onLinkChanged = null;
+  for (const e of live.values()) e.write?.();
+  pending = null;
+  changed();
+}
+
+/** Remembers what a link hides, and offers it back when it is something the user had set. */
+function setAside(values: Record<string, Json>, key: string, own: Json, offer: boolean): void {
+  values[key] = own;
+  // Not while the tool renders.
+  if (offer)
+    queueMicrotask(() => {
+      if (hidden === values && !aside.peek()) aside.value = { why: "link", values };
+    });
+}
+
+/** True when a stored or shared value has the JSON type the tool expects. */
+export function sameKind(v: Json | undefined, initial: Json): v is Json {
+  if (v === undefined) return false;
+  if (initial === null) return true;
+  return v !== null && typeof v === typeof initial && Array.isArray(v) === Array.isArray(initial);
 }
 
 function storageKey(tool: string, key: string): string {
@@ -109,15 +161,30 @@ export function useToolState<T extends Json>(
   return useMemo(() => {
     const persist = opts.persist ?? true;
     const share = opts.share ?? true;
-    let start: Json = initial;
-    if (pending && key in pending && share) start = pending[key] as Json;
-    else if (persist) start = readStored(tool, key) ?? initial;
+    const stored = persist ? readStored(tool, key) : undefined;
+    const own: Json = sameKind(stored, initial) ? stored : initial;
+    const from = pending?.from;
+    const given = pending && Object.hasOwn(pending.values, key) ? pending.values[key] : undefined;
+    let start = own;
+    if (from === "aside" && given !== undefined) start = given;
+    if (from === "link" && share) {
+      // A link leaves out the defaults: what it does not say is a default, not the user's value.
+      start = sameKind(given, initial) ? given : initial;
+      if (persist)
+        setAside(
+          hidden,
+          key,
+          own,
+          own !== initial && JSON.stringify(own) !== JSON.stringify(start),
+        );
+    }
     const sig = signal<Json>(start);
+    let write: (() => void) | undefined;
     if (persist) {
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const write = () => {
-        timer = undefined;
-        unsaved.delete(write);
+      const store = () => {
+        clearTimeout(timer);
+        unsaved.delete(store);
         const plan = persistPlan(sig.peek(), initial);
         const mine = tool === current;
         try {
@@ -129,13 +196,25 @@ export function useToolState<T extends Json>(
           if (mine) setFailing(key, plan.kind === "set" ? "refused" : null);
         }
       };
+      write = store;
+      let mounting = from !== "aside";
       sig.subscribe(() => {
+        if (mounting) {
+          mounting = false;
+          return;
+        }
+        if (tool === current) keepLink();
         clearTimeout(timer);
-        timer = setTimeout(write, 250);
-        unsaved.add(write);
+        timer = setTimeout(store, 250);
+        unsaved.add(store);
       });
+    } else {
+      // A value that is no longer remembered must not stay behind from an earlier version.
+      try {
+        localStorage.removeItem(storageKey(tool, key));
+      } catch {}
     }
-    live.set(key, { sig, initial, share });
+    live.set(key, { sig, initial, share, write });
     return sig as Signal<T>;
   }, []);
 }
@@ -148,9 +227,33 @@ export function snapshot(): Record<string, Json> {
   return out;
 }
 
-/** Puts every value of the open tool back to its default. */
+/**
+ * Puts every value of the open tool back to its default, in the storage too: the shell then
+ * mounts the tool again. What was there is set aside, unless a link's values already hide some.
+ */
 export function resetTool(): void {
-  for (const e of live.values()) e.sig.value = e.initial;
+  keepLink();
+  const before: Record<string, Json> = {};
+  let differs = false;
+  for (const [k, e] of live) {
+    before[k] = e.sig.peek();
+    if (JSON.stringify(before[k]) !== JSON.stringify(e.initial)) differs = true;
+    e.sig.value = e.initial;
+    e.write?.();
+  }
+  const hiddenByLink = aside.peek();
+  beginTool(current, null);
+  if (hiddenByLink?.why === "link") aside.value = hiddenByLink;
+  else if (differs) aside.value = { why: "reset", values: before };
+}
+
+/** Starts the open tool again from the values that were set aside. */
+export function putBack(): void {
+  const values = aside.peek()?.values;
+  if (!values) return;
+  keepLink();
+  beginTool(current, null);
+  pending = { from: "aside", values };
 }
 
 export const favorites = signal<string[]>(readList("toolbelt:favorites"));

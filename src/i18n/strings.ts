@@ -50,6 +50,23 @@ export const S = {
     "Die Eingabe ist zu groß für einen Link.",
   ),
   print: l("Print", "Imprimer", "Drucken"),
+  badLink: l(
+    "The input in this link could not be read: the link may have been cut.",
+    "La saisie de ce lien est illisible : le lien a peut-être été coupé.",
+    "Die Eingabe in diesem Link ist nicht lesbar: Der Link wurde vielleicht abgeschnitten.",
+  ),
+  asideLink: l(
+    "This is the input of the link you opened. What you had here is set aside.",
+    "Voici la saisie du lien ouvert. Ce que tu avais ici est mis de côté.",
+    "Das ist die Eingabe des geöffneten Links. Was du hier hattest, ist beiseitegelegt.",
+  ),
+  asideLinkBack: l("Back to mine", "Revenir à la mienne", "Zurück zu meiner"),
+  asideReset: l(
+    "This tool is back to its defaults.",
+    "Cet outil est revenu à ses valeurs par défaut.",
+    "Dieses Werkzeug steht wieder auf den Standardwerten.",
+  ),
+  asideResetBack: l("Undo", "Annuler", "Rückgängig"),
   reset: l("Reset this tool", "Réinitialiser l'outil", "Werkzeug zurücksetzen"),
   notFound: l(
     "This tool does not exist.",

@@ -52,6 +52,8 @@ calculators), `life` (timers, chance & devices).
   links. Use `{ persist: false, share: false }` for secrets (passwords, keys, HMAC secrets).
   Values over `MAX_PERSISTED` (50 000 JSON chars) are not remembered — the origin's localStorage
   is shared with other maxgfr.github.io sites — and the tool page says so.
+  A shared link's values are stored at the first change only; what they hide, and what a reset
+  removed, can be put back from the note above the tool (`aside`).
   Derive outputs with `useComputed`.
 - **Shared UI** (`src/app/ui.tsx`): `TextBox` (label, open/drop file, copy, download, clear),
   `Output` (one value + copy), `Stats`, `Segmented`, `Toggle`, `Field`, `Panel`, `FileDrop`,
