@@ -93,7 +93,7 @@ async function timestamp(ctx: Ctx) {
 }
 
 async function timezones(ctx: Ctx) {
-  const { convertZones, nowIn, splitDiff } = await import(
+  const { convertZones, isLater, nowIn, splitDiff } = await import(
     "../../src/tools/convert/timezones/logic"
   );
   const { timeZones, searchZones, formatOffset } = await shared();
@@ -121,7 +121,8 @@ async function timezones(ctx: Ctx) {
     throw new UsageError("give at most a date and a time: [YYYY-MM-DD] [HH:mm]");
   const t = ctx.args.length === 1 && date && /^\d{1,2}:\d{2}/.test(date) ? date : time;
   if (t === date) date = undefined;
-  const r = convertZones(date ?? now.date, t ?? now.time, from, targets);
+  const later = !date && !t && isLater({ zone: from, ...now }, ctx.now);
+  const r = convertZones(date ?? now.date, t ?? now.time, from, targets, later);
   if (!r.ok)
     throw new CliError(
       r.error === "date"

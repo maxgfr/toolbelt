@@ -53,19 +53,23 @@ function row(instant: Date, zone: string, sourceDay: number, sourceOffset: numbe
   };
 }
 
-/** Converts "2024-01-31" "09:00" in `source` to every zone of `targets` (invalid ones skipped). */
+/**
+ * Converts "2024-01-31" "09:00" in `source` to every zone of `targets` (invalid ones skipped).
+ * A time that comes twice, when the clocks go back, is the first one unless `later`.
+ */
 export function convertZones(
   date: string,
   time: string,
   source: string,
   targets: string[],
+  later = false,
 ): Conversion {
   const d = parseIsoDate(date);
   if (!d) return { ok: false, error: "date" };
   const t = parseTime(time);
   if (!t) return { ok: false, error: "time" };
   if (!isValidZone(source)) return { ok: false, error: "zone" };
-  const instant = zonedToUtc({ ...d, ...t }, source);
+  const instant = zonedToUtc({ ...d, ...t }, source, 0, later);
   const back = wallClock(instant, source);
   const shifted = back.hour !== t.hour || back.minute !== t.minute || back.day !== d.day;
   const srcOffset = zoneOffset(instant, source);
@@ -77,6 +81,13 @@ export function convertZones(
     source: row(instant, source, srcDay, srcOffset),
     rows: targets.filter(isValidZone).map((z) => row(instant, z, srcDay, srcOffset)),
   };
+}
+
+/** Whether `instant` is the second time that this date and time come in the zone. */
+export function isLater(at: Pick<ZoneRow, "zone" | "date" | "time">, instant: Date): boolean {
+  const first = convertZones(at.date, at.time, at.zone, []);
+  // At least a minute: `time` has no seconds.
+  return first.ok && instant.getTime() - first.instant.getTime() >= 60000;
 }
 
 /** The current date and time ("YYYY-MM-DD", "HH:mm") in a zone. */

@@ -2,6 +2,7 @@
  * Every tool opens in English and in French without an error and without a
  * single request outside the site; then a few real round trips.
  */
+import { deflateRawSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { TOOLS } from "../src/tools/registry";
 
@@ -83,6 +84,23 @@ test("two texts that only differ by the final line break are not identical", asy
   await expect(page.getByRole("button", { name: "Download .patch" })).toBeEnabled();
   await page.locator("textarea").nth(1).fill("a\n");
   await expect(page.locator(".diff-same-note")).toBeVisible();
+});
+
+test("converting from a zone in its repeated hour keeps the instant", async ({ page }) => {
+  const s = deflateRawSync(
+    JSON.stringify({
+      source: "UTC",
+      date: "2024-11-03",
+      time: "06:30",
+      targets: ["America/New_York"],
+    }),
+  ).toString("base64url");
+  await page.goto(`./#/timezones?s=${s}`);
+  const instant = page.getByText(/^UTC instant:/);
+  await expect(instant).toContainText("2024-11-03T06:30:00Z");
+  await page.getByRole("button", { name: "Convert from this zone" }).click();
+  await expect(page.locator(".tz-source")).toContainText("01:30");
+  await expect(instant).toContainText("2024-11-03T06:30:00Z");
 });
 
 test("the counter counts", async ({ page }) => {

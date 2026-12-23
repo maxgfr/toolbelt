@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { convertZones, isWorkingHour, nowIn, splitDiff } from "./logic";
+import { convertZones, isLater, isWorkingHour, nowIn, splitDiff } from "./logic";
 
 describe("time zone converter", () => {
   it("converts a time to several zones, with offsets and day shifts", () => {
@@ -34,6 +34,26 @@ describe("time zone converter", () => {
     const c = convertZones("2024-03-31", "02:30", "Europe/Paris", []);
     expect(c.ok && c.shifted).toBe(true);
     expect(c.ok && c.source.time).toBe("03:30");
+  });
+
+  it("tells the two passes of a repeated hour apart", () => {
+    // 2024-11-03: New York shows 01:30 twice, at 05:30 and at 06:30 UTC.
+    for (const [utc, second] of [
+      ["05:30", false],
+      ["06:30", true],
+    ] as const) {
+      const there = convertZones("2024-11-03", utc, "UTC", ["America/New_York"]);
+      const ny = there.ok ? there.rows[0] : undefined;
+      if (!there.ok || !ny) throw new Error("expected ok");
+      expect(ny.time).toBe("01:30");
+      expect(isLater(ny, there.instant)).toBe(second);
+      const back = convertZones(ny.date, ny.time, ny.zone, ["UTC"], second);
+      expect(back.ok && back.rows[0]?.time).toBe(utc);
+    }
+    // Any other time comes once.
+    expect(isLater({ zone: "UTC", date: "2024-11-03", time: "06:30" }, new Date(0))).toBe(false);
+    const plain = convertZones("2024-07-01", "12:00", "Europe/Paris", ["UTC"], true);
+    expect(plain.ok && plain.rows[0]?.time).toBe("10:00");
   });
 
   it("rejects bad input and skips unknown target zones", () => {

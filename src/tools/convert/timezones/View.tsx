@@ -4,7 +4,7 @@ import { Button, ErrorNote, Field, IconButton, Panel } from "../../../app/ui";
 import { l, locale, tr } from "../../../i18n";
 import { formatOffset, localZone, zoneCity } from "../_shared";
 import { attempt, ZonePicker } from "../_ui";
-import { convertZones, isWorkingHour, nowIn, splitDiff, type ZoneRow } from "./logic";
+import { convertZones, isLater, isWorkingHour, nowIn, splitDiff, type ZoneRow } from "./logic";
 
 const T = {
   from: l("From", "Depuis", "Von"),
@@ -57,20 +57,24 @@ export default function Timezones() {
   const source = useToolState("source", here);
   const date = useToolState("date", start.date);
   const time = useToolState("time", start.time);
+  // A time that comes twice, when the clocks go back: the second one.
+  const later = useToolState("later", false);
   const targets = useToolState<string[]>(
     "targets",
     DEFAULT_TARGETS.filter((z) => z !== here),
   );
   const result = useComputed(() =>
-    attempt(() => convertZones(date.value, time.value, source.value, targets.value)),
+    attempt(() => convertZones(date.value, time.value, source.value, targets.value, later.value)),
   );
   const r = result.value;
   const loc = locale();
 
   function setNow() {
-    const n = nowIn(source.value);
+    const now = new Date();
+    const n = nowIn(source.value, now);
     date.value = n.date;
     time.value = n.time;
+    later.value = isLater({ zone: source.value, ...n }, now);
   }
 
   function diffLabel(min: number): string {
@@ -144,6 +148,7 @@ export default function Timezones() {
                   source.value = row.zone;
                   date.value = row.date;
                   time.value = row.time;
+                  later.value = isLater(row, instant);
                   targets.value = targets.value.map((z) => (z === row.zone ? old : z));
                 }}
               />
@@ -171,6 +176,7 @@ export default function Timezones() {
               label={tr(T.zone)}
               onChange={(z) => {
                 source.value = z;
+                later.value = false;
               }}
             />
           </Field>
@@ -181,6 +187,7 @@ export default function Timezones() {
               value={date.value}
               onInput={(e) => {
                 date.value = (e.currentTarget as HTMLInputElement).value;
+                later.value = false;
               }}
             />
           </Field>
@@ -191,6 +198,7 @@ export default function Timezones() {
               value={time.value}
               onInput={(e) => {
                 time.value = (e.currentTarget as HTMLInputElement).value;
+                later.value = false;
               }}
             />
           </Field>

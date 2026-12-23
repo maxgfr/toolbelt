@@ -138,12 +138,13 @@ export function zoneOffset(date: Date, zone: string): number {
 /**
  * The instant at which the wall clock in `zone` shows the given time. In a DST
  * gap (a time that does not exist), it lands after the jump, like most
- * calendars; in an overlap, the earlier of the two instants.
+ * calendars; in an overlap, the earlier of the two instants, or the later one on request.
  */
 export function zonedToUtc(
   w: { year: number; month: number; day: number; hour?: number; minute?: number; second?: number },
   zone: string,
   ms = 0,
+  later = false,
 ): Date {
   const guess = utcMs(w.year, w.month, w.day, w.hour ?? 0, w.minute ?? 0, w.second ?? 0, ms);
   // The offsets in force the day before and the day after: a change, if any, is in between.
@@ -154,7 +155,8 @@ export function zonedToUtc(
     .filter(({ o, t }) => zoneOffset(new Date(t), zone) === o)
     .map(({ t }) => t);
   // None: the time does not exist, and the old offset lands after the jump.
-  return new Date(instants.length ? Math.min(...instants) : guess - before * 60000);
+  if (!instants.length) return new Date(guess - before * 60000);
+  return new Date(later ? Math.max(...instants) : Math.min(...instants));
 }
 
 /** 60 → "+01:00", -330 → "-05:30". */
