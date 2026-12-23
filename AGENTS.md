@@ -1,11 +1,11 @@
 # toolbelt — notes for contributors and agents
 
-Bun + TypeScript + Preact (signals). Static site on GitHub Pages under `/toolbelt/`. No server,
+Bun + TypeScript + Preact (signals). Static site on GitHub Pages at `toolbelt.maxgfr.fr`. No server,
 no network request at all (CSP `connect-src 'self'`), works offline (service worker).
 
 ## Commands
 
-- `bun run dev` — rebuild on change, serve on http://localhost:5173/toolbelt/
+- `bun run dev` — rebuild on change, serve on http://localhost:5173/
 - `bun run typecheck` · `bun run lint` (Biome) · `bun run format` · `bun run test` · `bun run build`
 - `bun run test:e2e` — Playwright: opens every tool in English and French
 
@@ -50,8 +50,8 @@ calculators), `life` (timers, chance & devices).
 - **State**: `useToolState(key, initial, { persist?, share? })` from `src/app/state.ts` instead
   of `useState` for anything the user typed or chose: it survives reloads and goes into share
   links. Use `{ persist: false, share: false }` for secrets (passwords, keys, HMAC secrets).
-  Values over `MAX_PERSISTED` (50 000 JSON chars) are not remembered — the origin's localStorage
-  is shared with other maxgfr.github.io sites — and the tool page says so.
+  Values over `MAX_PERSISTED` (50 000 JSON chars) are not remembered — localStorage holds a few MB
+  for all the tools together — and the tool page says so.
   A shared link's values are stored at the first change only; what they hide, and what a reset
   removed, can be put back from the note above the tool (`aside`).
   Derive outputs with `useComputed`.

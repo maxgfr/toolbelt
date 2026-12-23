@@ -141,7 +141,7 @@ export async function commandsMarkdown(): Promise<string> {
       lines.push("Examples:", "", "```sh");
       for (const e of c.examples) lines.push(e.desc ? `${e.cmd}   # ${e.desc}` : e.cmd);
       lines.push("```", "");
-      if (c.tool) lines.push(`Site: https://maxgfr.github.io/toolbelt/#/${c.tool}`, "");
+      if (c.tool) lines.push(`Site: https://toolbelt.maxgfr.fr/#/${c.tool}`, "");
     }
   }
   lines.push(

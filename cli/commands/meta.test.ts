@@ -40,13 +40,13 @@ describe("info", () => {
   test("title, URL, CLI support", async () => {
     const r = await tb(["info", "counter"]);
     expect(r.stdout).toContain("Character & word counter (counter)");
-    expect(r.stdout).toContain("https://maxgfr.github.io/toolbelt/#/counter");
+    expect(r.stdout).toContain("https://toolbelt.maxgfr.fr/#/counter");
     expect(r.stdout).toContain("CLI:      yes");
     const j = JSON.parse((await tb(["info", "tuner", "--json"])).stdout);
     expect(j).toMatchObject({
       id: "tuner",
       cli: false,
-      url: "https://maxgfr.github.io/toolbelt/#/tuner",
+      url: "https://toolbelt.maxgfr.fr/#/tuner",
     });
   });
 
@@ -65,7 +65,7 @@ describe("info", () => {
 describe("link", () => {
   test("no state: the bare URL", async () => {
     const r = await tb(["link", "counter"]);
-    expect(r.stdout).toBe("https://maxgfr.github.io/toolbelt/#/counter\n");
+    expect(r.stdout).toBe("https://toolbelt.maxgfr.fr/#/counter\n");
   });
 
   test("--set and --state round-trip through the site's decoder", async () => {
@@ -81,7 +81,7 @@ describe("link", () => {
     ]);
     expect(r.code).toBe(0);
     const url = r.stdout.trim();
-    expect(url).toStartWith("https://maxgfr.github.io/toolbelt/#/json?s=");
+    expect(url).toStartWith("https://toolbelt.maxgfr.fr/#/json?s=");
     expect(await readLink(url)).toEqual({ sort: true, input: '{"a":1}', indent: "4" });
   });
 

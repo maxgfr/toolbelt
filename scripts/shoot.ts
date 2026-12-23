@@ -22,7 +22,7 @@ for (const scheme of ["light", "dark"] as const) {
   page.on("console", (m) => m.type() === "error" && errors.push(`${m.text()}`));
   page.on("pageerror", (e) => errors.push(String(e)));
   for (const h of hashes.length ? hashes : ["#/"]) {
-    await page.goto(`http://localhost:4199/toolbelt/${h}`);
+    await page.goto(`http://localhost:4199/${h}`);
     await page.waitForTimeout(400);
     const name = `${scheme}-${h.replace(/[^a-z0-9]+/gi, "_") || "home"}.png`;
     await page.screenshot({ path: join(out, name), fullPage: !process.env.TOP });

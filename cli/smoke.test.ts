@@ -87,7 +87,7 @@ describe.if(hasNode)("bundle (node skills/toolbelt/scripts/toolbelt.mjs)", () =>
   test("a browser-only tool prints its link", () => {
     const r = node(["tuner"]);
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain("https://maxgfr.github.io/toolbelt/#/tuner");
+    expect(r.stdout).toContain("https://toolbelt.maxgfr.fr/#/tuner");
   });
 
   test("unknown command", () => {

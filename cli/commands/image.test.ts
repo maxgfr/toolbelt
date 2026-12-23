@@ -69,7 +69,7 @@ describe("browser-only image tools", () => {
     it(`${id} prints its link`, async () => {
       const r = await tb([id]);
       expect(r.code).toBe(0);
-      expect(r.stdout).toContain(`https://maxgfr.github.io/toolbelt/#/${id}`);
+      expect(r.stdout).toContain(`https://toolbelt.maxgfr.fr/#/${id}`);
       expect(r.stdout).toContain("browser only");
       const bad = await tb([id, "--bogus"]);
       expect(bad.code).toBe(2);

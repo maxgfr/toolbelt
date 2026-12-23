@@ -1058,7 +1058,7 @@ export const group: CommandGroup = {
         { name: "wifi-hidden", type: "boolean", desc: "Hidden network." },
       ],
       notes:
-        "Scanning a QR code from an image or the camera needs the browser: https://maxgfr.github.io/toolbelt/#/qr",
+        "Scanning a QR code from an image or the camera needs the browser: https://toolbelt.maxgfr.fr/#/qr",
       examples: [
         { cmd: "toolbelt qr https://example.com" },
         { cmd: "toolbelt qr https://example.com --format svg --out qr.svg" },

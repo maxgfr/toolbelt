@@ -20,7 +20,7 @@ describe("browser-only life tools", () => {
     it(`${id} prints its link`, async () => {
       const r = await tb([id]);
       expect(r.code).toBe(0);
-      expect(r.stdout).toContain(`https://maxgfr.github.io/toolbelt/#/${id}`);
+      expect(r.stdout).toContain(`https://toolbelt.maxgfr.fr/#/${id}`);
       const j = await tb([id, "--json"]);
       expect(JSON.parse(j.stdout)).toMatchObject({ tool: id, browserOnly: true });
       const bad = await tb([id, "--bogus"]);

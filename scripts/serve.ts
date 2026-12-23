@@ -6,8 +6,8 @@ export function serveApp(opts: { port: number; dir: string }) {
     port: opts.port,
     async fetch(req) {
       const url = new URL(req.url);
-      let path = decodeURIComponent(url.pathname).replace(/^\/toolbelt/, "");
-      if (path === "" || path.endsWith("/")) path += "index.html";
+      let path = decodeURIComponent(url.pathname);
+      if (path.endsWith("/")) path += "index.html";
       const file = Bun.file(join(opts.dir, normalize(path).replace(/^(\.\.[/\\])+/, "")));
       if (!(await file.exists())) return new Response("Not found", { status: 404 });
       return new Response(file);
@@ -20,5 +20,5 @@ if (import.meta.main) {
     port: Number(process.env.PORT ?? 4173),
     dir: join(import.meta.dir, "../dist"),
   });
-  console.log(`serving dist/ on http://localhost:${server.port}/toolbelt/`);
+  console.log(`serving dist/ on http://localhost:${server.port}/`);
 }

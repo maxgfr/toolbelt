@@ -142,7 +142,7 @@ toolbelt counter "Hello world. How are you?"
 toolbelt counter --file README.md --top 10 --min-length 4 --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/counter
+Site: https://toolbelt.maxgfr.fr/#/counter
 
 ### diff
 
@@ -168,7 +168,7 @@ toolbelt diff --a "the quick fox" --b "the slow fox" --format words
 toolbelt diff a.json b.json --format summary --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/diff
+Site: https://toolbelt.maxgfr.fr/#/diff
 
 ### case
 
@@ -187,7 +187,7 @@ toolbelt case "XMLHttpRequest handler" --to snake
 toolbelt case "hello world"   # Every case at once.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/case
+Site: https://toolbelt.maxgfr.fr/#/case
 
 ### ascii-art
 
@@ -217,7 +217,7 @@ toolbelt ascii-art "Deploy done" --font small --frame --style rounded
 toolbelt ascii-art "Note" --no-banner --frame --style double
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/ascii-art
+Site: https://toolbelt.maxgfr.fr/#/ascii-art
 
 ### cipher
 
@@ -242,7 +242,7 @@ toolbelt cipher "Khoor" --cipher caesar --shift 3 --decode
 toolbelt cipher "Wkh fdw vdw" --brute-force
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/cipher
+Site: https://toolbelt.maxgfr.fr/#/cipher
 
 ### columns
 
@@ -268,7 +268,7 @@ ps aux | toolbelt columns --delimiter spaces --columns 2,11-
 toolbelt columns --file data.tsv --columns 3-1 --out-delimiter comma
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/columns
+Site: https://toolbelt.maxgfr.fr/#/columns
 
 ### emoji
 
@@ -290,7 +290,7 @@ toolbelt emoji thumbs up --tone 3 --limit 1
 toolbelt emoji --group flags --limit 300 --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/emoji
+Site: https://toolbelt.maxgfr.fr/#/emoji
 
 ### escape
 
@@ -312,7 +312,7 @@ toolbelt escape "it's" --format shell
 toolbelt escape '&lt;b&gt;' --format html --unescape
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/escape
+Site: https://toolbelt.maxgfr.fr/#/escape
 
 ### extract
 
@@ -336,7 +336,7 @@ toolbelt extract --file page.html --kind email
 toolbelt extract --file log.txt --kind ipv4 --kind url --sort --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/extract
+Site: https://toolbelt.maxgfr.fr/#/extract
 
 ### html-to-markdown
 
@@ -362,7 +362,7 @@ toolbelt html-to-markdown '<h1>Title</h1><p>Some <b>bold</b> text</p>'
 toolbelt html-to-markdown --file page.html --out page.md
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/html-to-markdown
+Site: https://toolbelt.maxgfr.fr/#/html-to-markdown
 
 ### lines
 
@@ -397,7 +397,7 @@ toolbelt lines --file list.txt --trim --remove-empty --number
 toolbelt lines --file ids.txt --prefix "'" --suffix "',"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/lines
+Site: https://toolbelt.maxgfr.fr/#/lines
 
 ### list-compare
 
@@ -423,7 +423,7 @@ toolbelt list-compare --a $'a\nb\nc' --b $'b\nc\nd' --show only-a
 toolbelt list-compare --a "x, y" --b "y, z" --commas --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/list-compare
+Site: https://toolbelt.maxgfr.fr/#/list-compare
 
 ### lorem
 
@@ -449,7 +449,7 @@ toolbelt lorem 50 --unit words
 toolbelt lorem 2 --html --seed 7
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/lorem
+Site: https://toolbelt.maxgfr.fr/#/lorem
 
 ### markdown
 
@@ -475,7 +475,7 @@ toolbelt markdown --file README.md --out README.html
 toolbelt markdown --file README.md --toc
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/markdown
+Site: https://toolbelt.maxgfr.fr/#/markdown
 
 ### morse
 
@@ -494,7 +494,7 @@ toolbelt morse "SOS"   # ... --- ...
 toolbelt morse "... --- ..."   # SOS
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/morse
+Site: https://toolbelt.maxgfr.fr/#/morse
 
 ### nato
 
@@ -517,7 +517,7 @@ toolbelt nato "AB12"   # Alfa Bravo One Two
 toolbelt nato --table --alphabet de
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/nato
+Site: https://toolbelt.maxgfr.fr/#/nato
 
 ### numeronym
 
@@ -538,7 +538,7 @@ toolbelt numeronym "internationalization localization"   # i18n l10n
 toolbelt numeronym "a11y and k8s" --expand
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/numeronym
+Site: https://toolbelt.maxgfr.fr/#/numeronym
 
 ### readability
 
@@ -558,7 +558,7 @@ toolbelt readability --file article.md
 toolbelt readability --file texte.txt --language fr --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/readability
+Site: https://toolbelt.maxgfr.fr/#/readability
 
 ### regex
 
@@ -581,7 +581,7 @@ toolbelt regex '(?<user>\w+)@(?<host>[\w.]+)' --file emails.txt --json
 toolbelt regex '^error' --flags gim --file app.log
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/regex
+Site: https://toolbelt.maxgfr.fr/#/regex
 
 ### replace
 
@@ -606,7 +606,7 @@ toolbelt replace '2024-05-01' --regex --find '(\d+)-(\d+)-(\d+)' --with '$3/$2/$
 toolbelt replace --file list.txt --find ', ' --with '\n' --escapes
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/replace
+Site: https://toolbelt.maxgfr.fr/#/replace
 
 ### slugify
 
@@ -632,7 +632,7 @@ toolbelt slugify "Héllo Wörld: a guide!"   # hello-world-a-guide
 toolbelt slugify "Grüße aus Köln" --umlauts --separator _
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/slugify
+Site: https://toolbelt.maxgfr.fr/#/slugify
 
 ### speech (browser only)
 
@@ -649,7 +649,7 @@ toolbelt speech
 toolbelt link speech --set text="Hello there"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/speech
+Site: https://toolbelt.maxgfr.fr/#/speech
 
 ### unicode
 
@@ -672,7 +672,7 @@ toolbelt unicode --file suspicious.txt --remove-invisible --out clean.txt
 toolbelt unicode 'é' --normalize NFD --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/unicode
+Site: https://toolbelt.maxgfr.fr/#/unicode
 
 ### whitespace
 
@@ -712,7 +712,7 @@ toolbelt whitespace --file pasted.txt --blank-lines collapse --quotes straight
 toolbelt whitespace --file pasted.txt --inspect
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/whitespace
+Site: https://toolbelt.maxgfr.fr/#/whitespace
 
 ### wrap
 
@@ -736,7 +736,7 @@ toolbelt wrap --file quote.txt --width 60 --prefix "> "
 toolbelt wrap --file wrapped.txt --unwrap
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/wrap
+Site: https://toolbelt.maxgfr.fr/#/wrap
 
 ## Encoding & crypto
 
@@ -765,7 +765,7 @@ toolbelt base64 --file logo.png   # Encode a file.
 toolbelt base64 -d --file logo.b64 --out logo.png   # Decode to a file.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/base64
+Site: https://toolbelt.maxgfr.fr/#/base64
 
 ### base-encodings
 
@@ -790,7 +790,7 @@ toolbelt base-encodings "48 69" --from hex
 toolbelt base-encodings "hello"   # Every encoding at once.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/base-encodings
+Site: https://toolbelt.maxgfr.fr/#/base-encodings
 
 ### url-encode
 
@@ -814,7 +814,7 @@ toolbelt url-encode -d 'a%20b%26c'
 toolbelt url-encode "q=hello world" --mode form
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/url-encode
+Site: https://toolbelt.maxgfr.fr/#/url-encode
 
 ### url-parser
 
@@ -837,7 +837,7 @@ toolbelt url-parser '?a=1&b[c]=x' --query-json
 toolbelt url-parser '{"q":"search","page":2}' --from-json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/url-parser
+Site: https://toolbelt.maxgfr.fr/#/url-parser
 
 ### html-entities
 
@@ -861,7 +861,7 @@ toolbelt html-entities 'café' --mode named
 toolbelt html-entities -d '&lt;p&gt; &eacute; &#x1F600;'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/html-entities
+Site: https://toolbelt.maxgfr.fr/#/html-entities
 
 ### jwt
 
@@ -883,7 +883,7 @@ toolbelt jwt eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjMifQ.sig
 toolbelt jwt "$TOKEN" --secret my-secret --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/jwt
+Site: https://toolbelt.maxgfr.fr/#/jwt
 
 ### hash
 
@@ -908,7 +908,7 @@ toolbelt hash --file release.zip --algo sha256
 toolbelt hash --file release.zip --check 9f86d081884c7d65…   # Which algorithm matches.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/hash
+Site: https://toolbelt.maxgfr.fr/#/hash
 
 ### hmac
 
@@ -933,7 +933,7 @@ toolbelt hmac "hello" --key secret
 toolbelt hmac --file body.json --key "$WEBHOOK_SECRET" --check 'sha256=…'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/hmac
+Site: https://toolbelt.maxgfr.fr/#/hmac
 
 ### password-hash
 
@@ -961,7 +961,7 @@ toolbelt password-hash 'correct horse' --verify '$2b$12$…'
 toolbelt password-hash '$argon2id$v=19$m=19456,t=2,p=1$…' --inspect
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/password-hash
+Site: https://toolbelt.maxgfr.fr/#/password-hash
 
 ### uuid
 
@@ -991,7 +991,7 @@ toolbelt uuid --kind nanoid --size 12 --alphabet alnum
 toolbelt uuid 0190b3a2-7c4e-7d3a-9f1e-123456789abc   # Inspect an id.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/uuid
+Site: https://toolbelt.maxgfr.fr/#/uuid
 
 ### password
 
@@ -1027,7 +1027,7 @@ toolbelt password --passphrase --words 6 --capitalize
 toolbelt password --check 'P@ssw0rd'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/password
+Site: https://toolbelt.maxgfr.fr/#/password
 
 ### totp
 
@@ -1055,7 +1055,7 @@ toolbelt totp 'otpauth://totp/ACME:me@x.com?secret=JBSWY3DPEHPK3PXP&issuer=ACME'
 toolbelt totp --generate --issuer ACME --account me@example.com
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/totp
+Site: https://toolbelt.maxgfr.fr/#/totp
 
 ### keypair
 
@@ -1080,7 +1080,7 @@ toolbelt keypair --algo ed25519 --out key.pem
 toolbelt keypair --algo rsa-pss --bits 4096 --format jwk
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/keypair
+Site: https://toolbelt.maxgfr.fr/#/keypair
 
 ### qr
 
@@ -1104,7 +1104,7 @@ toolbelt qr [text] [--format text|svg] [--ecc L|M|Q|H] [--wifi-ssid <name> --wif
 - `--wifi-security <WPA|WEP|nopass>`: Wi-Fi security. Default: WPA.
 - `--wifi-hidden`: Hidden network.
 
-Scanning a QR code from an image or the camera needs the browser: https://maxgfr.github.io/toolbelt/#/qr
+Scanning a QR code from an image or the camera needs the browser: https://toolbelt.maxgfr.fr/#/qr
 
 Examples:
 
@@ -1114,7 +1114,7 @@ toolbelt qr https://example.com --format svg --out qr.svg
 toolbelt qr --wifi-ssid Home --wifi-password 's3cret' --format svg --out wifi.svg
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/qr
+Site: https://toolbelt.maxgfr.fr/#/qr
 
 ### data-uri
 
@@ -1136,7 +1136,7 @@ toolbelt data-uri --file icon.png
 toolbelt data-uri -d 'data:text/plain;base64,aGk='
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/data-uri
+Site: https://toolbelt.maxgfr.fr/#/data-uri
 
 ### encrypt
 
@@ -1162,7 +1162,7 @@ TOOLBELT_PASSWORD=hunter2 toolbelt encrypt -d VEJFTgEB…
 toolbelt encrypt --file report.pdf -p hunter2 --out report.pdf.enc
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/encrypt
+Site: https://toolbelt.maxgfr.fr/#/encrypt
 
 ### compress
 
@@ -1188,7 +1188,7 @@ toolbelt compress --file data.json --encoding raw --out data.json.gz
 toolbelt compress -d --file data.json.gz
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/compress
+Site: https://toolbelt.maxgfr.fr/#/compress
 
 ### certificate
 
@@ -1207,7 +1207,7 @@ toolbelt certificate --file cert.pem
 openssl s_client -connect example.com:443 -showcerts </dev/null | toolbelt certificate --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/certificate
+Site: https://toolbelt.maxgfr.fr/#/certificate
 
 ### basic-auth
 
@@ -1230,7 +1230,7 @@ toolbelt basic-auth --user alice --password 's3cret'
 toolbelt basic-auth 'Authorization: Basic YWxpY2U6czNjcmV0'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/basic-auth
+Site: https://toolbelt.maxgfr.fr/#/basic-auth
 
 ### bip39
 
@@ -1255,7 +1255,7 @@ toolbelt bip39 'abandon abandon … about' --seed
 toolbelt bip39 --entropy 00000000000000000000000000000000
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/bip39
+Site: https://toolbelt.maxgfr.fr/#/bip39
 
 ### safelink
 
@@ -1279,7 +1279,7 @@ toolbelt safelink 'https://example.com/?utm_source=x&id=3'
 toolbelt safelink --file email.txt
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/safelink
+Site: https://toolbelt.maxgfr.fr/#/safelink
 
 ## Data & formats
 
@@ -1304,7 +1304,7 @@ toolbelt json --file data.json --minify
 toolbelt json --file data.json --check   # Exit 1 with line:column if invalid.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json
+Site: https://toolbelt.maxgfr.fr/#/json
 
 ### convert
 
@@ -1330,7 +1330,7 @@ toolbelt convert --file Cargo.toml --to yaml
 toolbelt convert '{"name":"app","port":8080}' --to toml
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/convert
+Site: https://toolbelt.maxgfr.fr/#/convert
 
 ### csv
 
@@ -1357,7 +1357,7 @@ toolbelt csv '[{"name":"Ann","address":{"city":"Lyon"}}]'   # JSON → CSV.
 toolbelt csv --file export.csv --delimiter semicolon --no-infer
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/csv
+Site: https://toolbelt.maxgfr.fr/#/csv
 
 ### markdown-table
 
@@ -1381,7 +1381,7 @@ toolbelt markdown-table '[{"a":1,"b":2}]' --align right
 toolbelt markdown-table --file README.md --to json   # The first table, as JSON.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/markdown-table
+Site: https://toolbelt.maxgfr.fr/#/markdown-table
 
 ### json-to-ts
 
@@ -1403,7 +1403,7 @@ toolbelt json-to-ts '{"id":1,"tags":["a"],"owner":{"name":"Ann"}}'
 toolbelt json-to-ts --file response.json --to zod --root-name User
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-to-ts
+Site: https://toolbelt.maxgfr.fr/#/json-to-ts
 
 ### json-diff
 
@@ -1428,7 +1428,7 @@ toolbelt json-diff old.json new.json
 toolbelt json-diff --a '{"a":1,"b":[1,2]}' --b '{"a":2,"b":[2,1]}' --ignore-array-order
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-diff
+Site: https://toolbelt.maxgfr.fr/#/json-diff
 
 ### jsonpath
 
@@ -1449,7 +1449,7 @@ toolbelt jsonpath '$.store.book[*].author' --file store.json
 cat data.json | toolbelt jsonpath '$..[?(@.price < 10)].title'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/jsonpath
+Site: https://toolbelt.maxgfr.fr/#/jsonpath
 
 ### sql
 
@@ -1472,7 +1472,7 @@ toolbelt sql --file query.sql --dialect postgresql --keyword-case lower
 toolbelt sql --file query.sql --minify
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/sql
+Site: https://toolbelt.maxgfr.fr/#/sql
 
 ### xml
 
@@ -1498,7 +1498,7 @@ toolbelt xml --file feed.xml --check
 toolbelt xml --file pom.xml --minify --remove-comments
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/xml
+Site: https://toolbelt.maxgfr.fr/#/xml
 
 ### env
 
@@ -1521,7 +1521,7 @@ toolbelt env --file .env   # As a JSON object.
 toolbelt env '{"PORT":8080,"NAME":"my app"}' --export
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/env
+Site: https://toolbelt.maxgfr.fr/#/env
 
 ### query-string
 
@@ -1545,7 +1545,7 @@ toolbelt query-string 'https://x.io/s?q=hello+world&tag=a&tag=b&page=2' --infer
 toolbelt query-string '{"q":"a b","filter":{"tags":["x","y"]}}'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/query-string
+Site: https://toolbelt.maxgfr.fr/#/query-string
 
 ### json-to-code
 
@@ -1567,7 +1567,7 @@ toolbelt json-to-code '{"id":1,"name":"Ann","tags":["a"]}' --to rust
 toolbelt json-to-code --file user.json --to python --python pydantic --root-name User
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-to-code
+Site: https://toolbelt.maxgfr.fr/#/json-to-code
 
 ### json-schema
 
@@ -1593,7 +1593,7 @@ toolbelt json-schema --validate schema.json doc.json
 toolbelt json-schema --validate --schema '{"type":"integer"}' --doc '"x"'
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-schema
+Site: https://toolbelt.maxgfr.fr/#/json-schema
 
 ### html-to-jsx
 
@@ -1617,7 +1617,7 @@ toolbelt html-to-jsx '<label for="email" class="label" style="font-size: 12px">E
 toolbelt html-to-jsx --file icon.svg --component --name Icon --typescript
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/html-to-jsx
+Site: https://toolbelt.maxgfr.fr/#/html-to-jsx
 
 ### json-tree
 
@@ -1639,7 +1639,7 @@ toolbelt json-tree --file data.json --search email
 toolbelt json-tree --file data.json --paths | grep price
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-tree
+Site: https://toolbelt.maxgfr.fr/#/json-tree
 
 ### json-xml
 
@@ -1662,7 +1662,7 @@ toolbelt json-xml '{"note":{"@id":"7","to":"Ann","body":"Hi"}}'
 toolbelt json-xml --file feed.xml   # XML → JSON.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/json-xml
+Site: https://toolbelt.maxgfr.fr/#/json-xml
 
 ### docker-compose
 
@@ -1683,7 +1683,7 @@ toolbelt docker-compose 'docker run -d --name db -p 5432:5432 -e POSTGRES_PASSWO
 toolbelt docker-compose --file run.sh --out docker-compose.yml
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/docker-compose
+Site: https://toolbelt.maxgfr.fr/#/docker-compose
 
 ## Time & numbers
 
@@ -1710,7 +1710,7 @@ toolbelt timestamp "2024-01-31 12:00" --zone Europe/Paris
 toolbelt timestamp --json   # Now, every format.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/timestamp
+Site: https://toolbelt.maxgfr.fr/#/timestamp
 
 ### timezones
 
@@ -1736,7 +1736,7 @@ toolbelt timezones 14:30 --from est --to paris,tokyo
 toolbelt timezones --search new york
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/timezones
+Site: https://toolbelt.maxgfr.fr/#/timezones
 
 ### date-calc
 
@@ -1768,7 +1768,7 @@ toolbelt date-calc 2026-03-01 --days 90
 toolbelt date-calc 2026-03-02 --workdays 10 --subtract
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/date-calc
+Site: https://toolbelt.maxgfr.fr/#/date-calc
 
 ### cron
 
@@ -1792,7 +1792,7 @@ toolbelt cron "*/15 * * * *" --next 3 --zone Europe/Paris --json
 toolbelt cron "@weekly" --lang fr
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/cron
+Site: https://toolbelt.maxgfr.fr/#/cron
 
 ### number-base
 
@@ -1816,7 +1816,7 @@ toolbelt number-base 0xff --to 2
 toolbelt number-base -1 --bits 16
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/number-base
+Site: https://toolbelt.maxgfr.fr/#/number-base
 
 ### bytes
 
@@ -1838,7 +1838,7 @@ toolbelt bytes 1 GiB --to MB
 toolbelt bytes 4.7 GB --rate "100 Mbit/s"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/bytes
+Site: https://toolbelt.maxgfr.fr/#/bytes
 
 ### roman
 
@@ -1855,7 +1855,7 @@ toolbelt roman 1990
 toolbelt roman MMXXVI
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/roman
+Site: https://toolbelt.maxgfr.fr/#/roman
 
 ### number-words
 
@@ -1879,7 +1879,7 @@ toolbelt number-words 1234.56 --language fr --currency eur
 toolbelt number-words 21 --ordinal --language de
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/number-words
+Site: https://toolbelt.maxgfr.fr/#/number-words
 
 ### percentage
 
@@ -1901,7 +1901,7 @@ toolbelt percentage change 80 100
 toolbelt percentage reverse 20 120   # 120 after +20 % was 100.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/percentage
+Site: https://toolbelt.maxgfr.fr/#/percentage
 
 ### units
 
@@ -1925,7 +1925,7 @@ toolbelt units 1 m   # 1 metre in every length unit.
 toolbelt units --list --category temperature
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/units
+Site: https://toolbelt.maxgfr.fr/#/units
 
 ### aspect-ratio
 
@@ -1947,7 +1947,7 @@ toolbelt aspect-ratio 1920x1080
 toolbelt aspect-ratio 16:9 --width 1280
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/aspect-ratio
+Site: https://toolbelt.maxgfr.fr/#/aspect-ratio
 
 ## Web & dev
 
@@ -1971,7 +1971,7 @@ toolbelt color '#777' --bg white   # WCAG ratio and APCA Lc of gray text on whit
 toolbelt color "oklch(70% 0.15 200)" --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/color
+Site: https://toolbelt.maxgfr.fr/#/color
 
 ### css-units
 
@@ -1996,7 +1996,7 @@ toolbelt css-units 1.5rem --to px
 toolbelt css-units 50vw --to px --vw 1280
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/css-units
+Site: https://toolbelt.maxgfr.fr/#/css-units
 
 ### chmod
 
@@ -2018,7 +2018,7 @@ toolbelt chmod rw-r--r--
 toolbelt chmod 4755 --path ./bin/tool --symbolic
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/chmod
+Site: https://toolbelt.maxgfr.fr/#/chmod
 
 ### cidr
 
@@ -2040,7 +2040,7 @@ toolbelt cidr 10.0.0.0/16 --split 4
 toolbelt cidr 2001:db8:abcd:12::1/48 --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/cidr
+Site: https://toolbelt.maxgfr.fr/#/cidr
 
 ### semver
 
@@ -2065,7 +2065,7 @@ toolbelt semver 1.2.0 1.8.3 2.0.0 --range "^1.2.0"
 toolbelt semver 1.2.3 --inc prerelease --preid beta
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/semver
+Site: https://toolbelt.maxgfr.fr/#/semver
 
 ### user-agent
 
@@ -2084,7 +2084,7 @@ toolbelt user-agent "Mozilla/5.0 (X11; Linux x86_64; rv:133.0) Gecko/20100101 Fi
 toolbelt user-agent curl/8.7.1 --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/user-agent
+Site: https://toolbelt.maxgfr.fr/#/user-agent
 
 ### http-status
 
@@ -2104,7 +2104,7 @@ toolbelt http-status 4xx
 toolbelt http-status too many requests
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/http-status
+Site: https://toolbelt.maxgfr.fr/#/http-status
 
 ### mime
 
@@ -2124,7 +2124,7 @@ toolbelt mime application/json
 toolbelt mime --group font
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/mime
+Site: https://toolbelt.maxgfr.fr/#/mime
 
 ### ascii
 
@@ -2144,7 +2144,7 @@ toolbelt ascii 0x1b
 toolbelt ascii --filter control
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/ascii
+Site: https://toolbelt.maxgfr.fr/#/ascii
 
 ### gitignore
 
@@ -2166,7 +2166,7 @@ toolbelt gitignore python jupyter -o .gitignore
 toolbelt gitignore --list
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/gitignore
+Site: https://toolbelt.maxgfr.fr/#/gitignore
 
 ### commit
 
@@ -2195,7 +2195,7 @@ toolbelt commit "add dark mode" --type feat --scope ui
 toolbelt commit "drop node 18" --type build --breaking --breaking-note "Node 20 is required" --closes 42 --command
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/commit
+Site: https://toolbelt.maxgfr.fr/#/commit
 
 ### validators
 
@@ -2219,7 +2219,7 @@ toolbelt validators 4111111111111111 --kind card
 toolbelt validators 978-0-306-40615-7
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/validators
+Site: https://toolbelt.maxgfr.fr/#/validators
 
 ### meta-tags
 
@@ -2245,10 +2245,10 @@ Warnings (missing image, long title…) go to stderr.
 Examples:
 
 ```sh
-toolbelt meta-tags --title "toolbelt" --description "Everyday utilities that run in your browser, offline." --url https://maxgfr.github.io/toolbelt/ --image https://maxgfr.github.io/toolbelt/og.png
+toolbelt meta-tags --title "toolbelt" --description "Everyday utilities that run in your browser, offline." --url https://toolbelt.maxgfr.fr/ --image https://toolbelt.maxgfr.fr/og.png
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/meta-tags
+Site: https://toolbelt.maxgfr.fr/#/meta-tags
 
 ### ip-tools
 
@@ -2272,7 +2272,7 @@ toolbelt ip-tools "10.0.0.5 - 10.0.0.20"   # The smallest CIDR list for a range.
 toolbelt ip-tools 10.1.2.3 --in 10.0.0.0/8 --in 192.168.0.0/16
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/ip-tools
+Site: https://toolbelt.maxgfr.fr/#/ip-tools
 
 ### mac-address
 
@@ -2299,7 +2299,7 @@ toolbelt mac-address 00:1A:2B:3C:4D:5E
 toolbelt mac-address --prefix 00:1A:2B --format dash --upper
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/mac-address
+Site: https://toolbelt.maxgfr.fr/#/mac-address
 
 ### ipv6-ula
 
@@ -2321,7 +2321,7 @@ toolbelt ipv6-ula   # A new random prefix.
 toolbelt ipv6-ula fd12:3456:789a::/48 --subnets 8
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/ipv6-ula
+Site: https://toolbelt.maxgfr.fr/#/ipv6-ula
 
 ### random-port
 
@@ -2350,7 +2350,7 @@ toolbelt random-port 5432   # What usually listens on 5432.
 toolbelt random-port postgres
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/random-port
+Site: https://toolbelt.maxgfr.fr/#/random-port
 
 ### git-cheatsheet
 
@@ -2373,7 +2373,7 @@ toolbelt git-cheatsheet "undo the last commit"
 toolbelt git-cheatsheet --group stash
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/git-cheatsheet
+Site: https://toolbelt.maxgfr.fr/#/git-cheatsheet
 
 ### email-normalize
 
@@ -2400,7 +2400,7 @@ toolbelt email-normalize "John.Doe+news@GoogleMail.com, jane@exämple.de"
 toolbelt email-normalize --file contacts.txt --unique
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/email-normalize
+Site: https://toolbelt.maxgfr.fr/#/email-normalize
 
 ### http-headers
 
@@ -2425,7 +2425,7 @@ toolbelt http-headers cache
 curl -sI https://example.com | toolbelt http-headers --check
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/http-headers
+Site: https://toolbelt.maxgfr.fr/#/http-headers
 
 ### curl-convert
 
@@ -2448,7 +2448,7 @@ toolbelt curl-convert 'curl -X POST https://api.example.com/items -H "Content-Ty
 toolbelt curl-convert --to go -- curl -L https://example.com
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/curl-convert
+Site: https://toolbelt.maxgfr.fr/#/curl-convert
 
 ## CSS & design
 
@@ -2478,7 +2478,7 @@ toolbelt box-shadow --y 8 --blur 24 --alpha 0.2
 toolbelt box-shadow --preset neumorphism --format tailwind
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/box-shadow
+Site: https://toolbelt.maxgfr.fr/#/box-shadow
 
 ### gradient
 
@@ -2509,7 +2509,7 @@ toolbelt gradient "red 0" "gold 40" "blue 100" --type radial --space none
 toolbelt gradient --preset sunset --format tailwind
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/gradient
+Site: https://toolbelt.maxgfr.fr/#/gradient
 
 ### border-radius
 
@@ -2534,7 +2534,7 @@ toolbelt border-radius --preset egg --format tailwind
 toolbelt border-radius --random --seed 7
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/border-radius
+Site: https://toolbelt.maxgfr.fr/#/border-radius
 
 ### cubic-bezier
 
@@ -2560,7 +2560,7 @@ toolbelt cubic-bezier "ease-in-out" --format tailwind
 toolbelt cubic-bezier --preset out-back --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/cubic-bezier
+Site: https://toolbelt.maxgfr.fr/#/cubic-bezier
 
 ### clip-path
 
@@ -2593,7 +2593,7 @@ toolbelt clip-path --shape circle --r 40 --format tailwind
 toolbelt clip-path --points "50 0, 100 100, 0 100"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/clip-path
+Site: https://toolbelt.maxgfr.fr/#/clip-path
 
 ### glassmorphism
 
@@ -2623,7 +2623,7 @@ toolbelt glassmorphism --preset dark --format tailwind
 toolbelt glassmorphism --blur 24 --tint "#f0abfc" --alpha 0.3
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/glassmorphism
+Site: https://toolbelt.maxgfr.fr/#/glassmorphism
 
 ### css-triangle
 
@@ -2650,7 +2650,7 @@ toolbelt css-triangle --direction right --width 20 --height 30
 toolbelt css-triangle --method clip --format tailwind --equilateral
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/css-triangle
+Site: https://toolbelt.maxgfr.fr/#/css-triangle
 
 ### svg-placeholder
 
@@ -2677,7 +2677,7 @@ toolbelt svg-placeholder 1200x630 --text "Open Graph"
 toolbelt svg-placeholder 400x400 --format data-uri --out placeholder.txt
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/svg-placeholder
+Site: https://toolbelt.maxgfr.fr/#/svg-placeholder
 
 ### type-scale
 
@@ -2708,7 +2708,7 @@ toolbelt type-scale --format tailwind4
 toolbelt type-scale --format table
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/type-scale
+Site: https://toolbelt.maxgfr.fr/#/type-scale
 
 ### palette
 
@@ -2732,7 +2732,7 @@ toolbelt palette "#0f766e" --name brand --format tailwind4
 toolbelt palette tomato --harmony triadic --format table
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/palette
+Site: https://toolbelt.maxgfr.fr/#/palette
 
 ## Images
 
@@ -2750,7 +2750,7 @@ Examples:
 toolbelt image-convert
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/image-convert
+Site: https://toolbelt.maxgfr.fr/#/image-convert
 
 ### image-resize (browser only)
 
@@ -2766,7 +2766,7 @@ Examples:
 toolbelt image-resize
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/image-resize
+Site: https://toolbelt.maxgfr.fr/#/image-resize
 
 ### favicon (browser only)
 
@@ -2782,7 +2782,7 @@ Examples:
 toolbelt favicon
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/favicon
+Site: https://toolbelt.maxgfr.fr/#/favicon
 
 ### image-colors (browser only)
 
@@ -2798,7 +2798,7 @@ Examples:
 toolbelt image-colors
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/image-colors
+Site: https://toolbelt.maxgfr.fr/#/image-colors
 
 ### exif
 
@@ -2820,7 +2820,7 @@ toolbelt exif photo.jpg --all --json
 toolbelt exif photo.jpg --strip --out photo-clean.jpg
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/exif
+Site: https://toolbelt.maxgfr.fr/#/exif
 
 ### image-base64
 
@@ -2843,7 +2843,7 @@ toolbelt image-base64 icon.svg --format html --alt "Logo"
 toolbelt image-base64 --decode --file uri.txt --out image.png
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/image-base64
+Site: https://toolbelt.maxgfr.fr/#/image-base64
 
 ### svg-to-png
 
@@ -2869,7 +2869,7 @@ toolbelt svg-to-png --file icon.svg
 toolbelt svg-to-png --file drawing.svg --clean --decimals 1 --out drawing.min.svg
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/svg-to-png
+Site: https://toolbelt.maxgfr.fr/#/svg-to-png
 
 ### color-blind
 
@@ -2890,7 +2890,7 @@ toolbelt color-blind "#d62728" "#2ca02c"
 toolbelt color-blind ff7f0e --mild --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/color-blind
+Site: https://toolbelt.maxgfr.fr/#/color-blind
 
 ## Everyday calculators
 
@@ -2917,7 +2917,7 @@ toolbelt calculator "200 + 10%"
 toolbelt calculator --file budget.txt
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/calculator
+Site: https://toolbelt.maxgfr.fr/#/calculator
 
 ### vat
 
@@ -2944,7 +2944,7 @@ toolbelt vat --net 100 --gross 119
 printf "2 49.90 20\n1 12 5.5\n" | toolbelt vat --invoice
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/vat
+Site: https://toolbelt.maxgfr.fr/#/vat
 
 ### salary
 
@@ -2977,7 +2977,7 @@ toolbelt salary 2000 --from net --months 13 --tax 5
 toolbelt salary 25 --pay-period hour --hours-per-week 35
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/salary
+Site: https://toolbelt.maxgfr.fr/#/salary
 
 ### loan
 
@@ -3006,7 +3006,7 @@ toolbelt loan 15000 --rate 5 --months 48 --schedule
 toolbelt loan --budget 1200 --rate 3.5 --years 25
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/loan
+Site: https://toolbelt.maxgfr.fr/#/loan
 
 ### savings
 
@@ -3033,7 +3033,7 @@ toolbelt savings 1000 --monthly 100 --rate 3 --years 10
 toolbelt savings --monthly 200 --rate 5 --years 30 --compounding monthly --inflation 2 --json
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/savings
+Site: https://toolbelt.maxgfr.fr/#/savings
 
 ### tip
 
@@ -3056,7 +3056,7 @@ toolbelt tip 84 --people 4 --round 5
 toolbelt tip 100 --tip 15 --own Ann=30 --own Bob=25 --own Cy=20
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/tip
+Site: https://toolbelt.maxgfr.fr/#/tip
 
 ### discount
 
@@ -3078,7 +3078,7 @@ toolbelt discount 80 --sale 60
 toolbelt discount --compare "2.49 500g" --compare "4.20 1kg"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/discount
+Site: https://toolbelt.maxgfr.fr/#/discount
 
 ### bmi
 
@@ -3105,7 +3105,7 @@ toolbelt bmi 70 175 --age 30 --sex male --activity moderate
 toolbelt bmi 154 --imperial --feet 5 --inches 9
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/bmi
+Site: https://toolbelt.maxgfr.fr/#/bmi
 
 ### age
 
@@ -3126,7 +3126,7 @@ toolbelt age 1990-05-15
 toolbelt age 1990-05-15 --at 10000 --unit days
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/age
+Site: https://toolbelt.maxgfr.fr/#/age
 
 ### fuel
 
@@ -3156,7 +3156,7 @@ toolbelt fuel 300 --ev --consumption 17 --price 0.25 --round-trip
 toolbelt fuel --liters 42 --km 700
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/fuel
+Site: https://toolbelt.maxgfr.fr/#/fuel
 
 ### cooking
 
@@ -3182,7 +3182,7 @@ toolbelt cooking --temp 180
 toolbelt cooking --servings 4:6 --file recipe.txt
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/cooking
+Site: https://toolbelt.maxgfr.fr/#/cooking
 
 ### grades
 
@@ -3209,7 +3209,7 @@ toolbelt grades "12; 9; 14" --target 12 --next-coef 2
 toolbelt grades "2+; 3; 1-" --system de
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/grades
+Site: https://toolbelt.maxgfr.fr/#/grades
 
 ### eta
 
@@ -3237,7 +3237,7 @@ toolbelt eta --total 500 --done 120 --start 2026-01-15T08:00 --deadline 2030-12-
 toolbelt eta --left 90 --speed 20 --per hour
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/eta
+Site: https://toolbelt.maxgfr.fr/#/eta
 
 ## Timers, chance & devices
 
@@ -3255,7 +3255,7 @@ Examples:
 toolbelt stopwatch
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/stopwatch
+Site: https://toolbelt.maxgfr.fr/#/stopwatch
 
 ### timer (browser only)
 
@@ -3271,7 +3271,7 @@ Examples:
 toolbelt timer
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/timer
+Site: https://toolbelt.maxgfr.fr/#/timer
 
 ### pomodoro (browser only)
 
@@ -3287,7 +3287,7 @@ Examples:
 toolbelt pomodoro
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/pomodoro
+Site: https://toolbelt.maxgfr.fr/#/pomodoro
 
 ### countdown
 
@@ -3310,7 +3310,7 @@ toolbelt countdown 2026-05-31 --holidays "2026-05-01,2026-05-08,2026-05-14"
 toolbelt countdown 12-25   # Next Christmas.
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/countdown
+Site: https://toolbelt.maxgfr.fr/#/countdown
 
 ### random
 
@@ -3346,7 +3346,7 @@ toolbelt random teams --file names.txt --teams 3
 toolbelt random santa Alice Bob Carol Dave --exclude "Alice,Bob"
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/random
+Site: https://toolbelt.maxgfr.fr/#/random
 
 ### typing-test (browser only)
 
@@ -3362,7 +3362,7 @@ Examples:
 toolbelt typing-test
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/typing-test
+Site: https://toolbelt.maxgfr.fr/#/typing-test
 
 ### metronome (browser only)
 
@@ -3378,7 +3378,7 @@ Examples:
 toolbelt metronome
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/metronome
+Site: https://toolbelt.maxgfr.fr/#/metronome
 
 ### tone (browser only)
 
@@ -3394,7 +3394,7 @@ Examples:
 toolbelt tone
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/tone
+Site: https://toolbelt.maxgfr.fr/#/tone
 
 ### tuner (browser only)
 
@@ -3410,7 +3410,7 @@ Examples:
 toolbelt tuner
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/tuner
+Site: https://toolbelt.maxgfr.fr/#/tuner
 
 ### devices (browser only)
 
@@ -3426,7 +3426,7 @@ Examples:
 toolbelt devices
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/devices
+Site: https://toolbelt.maxgfr.fr/#/devices
 
 ### screen-test (browser only)
 
@@ -3442,7 +3442,7 @@ Examples:
 toolbelt screen-test
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/screen-test
+Site: https://toolbelt.maxgfr.fr/#/screen-test
 
 ### tally (browser only)
 
@@ -3458,7 +3458,7 @@ Examples:
 toolbelt tally
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/tally
+Site: https://toolbelt.maxgfr.fr/#/tally
 
 ### signature (browser only)
 
@@ -3474,7 +3474,7 @@ Examples:
 toolbelt signature
 ```
 
-Site: https://maxgfr.github.io/toolbelt/#/signature
+Site: https://toolbelt.maxgfr.fr/#/signature
 
 ## Share-link state keys
 

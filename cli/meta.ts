@@ -3,7 +3,7 @@ import { type L10n, tr } from "../src/i18n";
 import { CATEGORIES, findTool, searchTools, TOOLS } from "../src/tools/registry";
 import type { ToolMeta } from "../src/tools/types";
 
-export const SITE = "https://maxgfr.github.io/toolbelt/";
+export const SITE = "https://toolbelt.maxgfr.fr/";
 
 export type { ToolMeta };
 export { CATEGORIES, findTool, searchTools, TOOLS };

@@ -5,10 +5,9 @@
  *  - starts from a shared link's value when the tool is opened from one. The link's values are
  *    stored at the first change only, and the ones they take the place of can be put back.
  *
- * toolbelt shares its origin (maxgfr.github.io) with other sites, and with them one
- * localStorage quota of a few MB: a value larger than `MAX_PERSISTED` is not remembered
- * (a pasted log must not crowd out every other site), and the tool page says so, as it
- * does when the browser refuses a write.
+ * All the tools share one localStorage quota of a few MB: a value larger than
+ * `MAX_PERSISTED` is not remembered (a pasted log must not crowd out the other tools),
+ * and the tool page says so, as it does when the browser refuses a write.
  */
 import { type Signal, signal } from "@preact/signals";
 import { useMemo } from "preact/hooks";

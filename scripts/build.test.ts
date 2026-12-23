@@ -28,7 +28,7 @@ describe("build audit", () => {
     expect(sw).toContain('"./"');
   });
 
-  it("only deletes toolbelt's own caches (the origin is shared with other sites)", () => {
+  it("only deletes toolbelt's own caches (other sites may share the origin)", () => {
     const sw = serviceWorker([], "abc");
     expect(sw).toContain('k.startsWith("toolbelt-")');
     expect(sw).not.toMatch(/caches\.match\(/);
@@ -90,7 +90,7 @@ describe("build audit", () => {
     expect(await second("assets/other.js")).toBe("network");
     const third = await deploy("v3", ["assets/json-3.js"]);
     expect(await third("assets/json-2.js")).toBe("v2");
-    // One version back is enough: the caches of the origin are shared.
+    // One version back is enough.
     expect(await third("assets/json-1.js")).toBe("network");
     expect([...stores.keys()]).toEqual(["other-site", "toolbelt-v2", "toolbelt-v3"]);
   });

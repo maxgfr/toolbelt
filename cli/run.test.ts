@@ -57,7 +57,7 @@ describe("run", () => {
     const r = await tb(["case", "--help"]);
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("Usage: toolbelt case");
-    expect(r.stdout).toContain("https://maxgfr.github.io/toolbelt/#/case");
+    expect(r.stdout).toContain("https://toolbelt.maxgfr.fr/#/case");
   });
 
   test("--out writes the output to a file", async () => {

@@ -967,7 +967,7 @@ export const group: CommandGroup = {
       notes: "Warnings (missing image, long title…) go to stderr.",
       examples: [
         {
-          cmd: 'toolbelt meta-tags --title "toolbelt" --description "Everyday utilities that run in your browser, offline." --url https://maxgfr.github.io/toolbelt/ --image https://maxgfr.github.io/toolbelt/og.png',
+          cmd: 'toolbelt meta-tags --title "toolbelt" --description "Everyday utilities that run in your browser, offline." --url https://toolbelt.maxgfr.fr/ --image https://toolbelt.maxgfr.fr/og.png',
         },
       ],
       async run(ctx) {

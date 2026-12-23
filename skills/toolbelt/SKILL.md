@@ -8,7 +8,7 @@ metadata:
 
 # toolbelt
 
-The tools of [toolbelt](https://maxgfr.github.io/toolbelt/) (139 everyday utilities) as one
+The tools of [toolbelt](https://toolbelt.maxgfr.fr/) (139 everyday utilities) as one
 dependency-free Node script. Everything runs locally: no network, no API key, no install. Prefer it
 to improvising a one-off script for the conversions and checks listed in the description: the
 results match the website's.

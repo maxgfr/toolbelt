@@ -397,7 +397,7 @@ describe("speech (browser only)", () => {
   it("prints the tool's link", async () => {
     const out = await ok(["speech"]);
     expect(out).toContain("browser only");
-    expect(out).toContain("https://maxgfr.github.io/toolbelt/#/speech");
+    expect(out).toContain("https://toolbelt.maxgfr.fr/#/speech");
   });
   it("rejects unknown options", async () => {
     await fails(["speech", "--voice", "x"], 2);

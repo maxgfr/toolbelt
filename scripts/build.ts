@@ -1,8 +1,8 @@
 /**
  * Production build: Bun.build on index.html with hashed chunks (one per tool,
- * loaded when it is opened) and relative paths (the site lives under
- * /toolbelt/), a CSP injected into the page, and a service worker that
- * precaches every file so the whole toolbox works offline.
+ * loaded when it is opened) and relative paths (they work wherever the site is
+ * served), a CSP injected into the page, and a service worker that precaches
+ * every file so the whole toolbox works offline.
  *
  * The CSP allows no network access at all beyond the site itself: no inline
  * script, no eval (WebAssembly compilation only, for the hash functions), no
@@ -46,7 +46,7 @@ function headInject(): string {
   ].join("\n    ");
 }
 
-const SITE = "https://maxgfr.github.io/toolbelt/";
+const SITE = "https://toolbelt.maxgfr.fr/";
 
 /** A plain-text index of the tools, for agents and search engines. */
 export function llmsTxt(): string {
@@ -95,7 +95,7 @@ export function auditHtml(html: string, page = "index.html"): void {
   for (const m of html.matchAll(/\b(?:src|href)\s*=\s*"([^"]*)"/gi)) {
     const url = m[1] ?? "";
     if (/^(?:[a-z]+:)?\/\//i.test(url)) fail(`external URL in ${page}: ${url}`);
-    if (url.startsWith("/")) fail(`absolute path in ${page} (breaks the /toolbelt/ base): ${url}`);
+    if (url.startsWith("/")) fail(`absolute path in ${page} (works under no other base): ${url}`);
   }
 }
 
@@ -107,7 +107,7 @@ const FILES = ${JSON.stringify(["./", ...files.map((f) => `./${f}`)])};
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
-// The origin (maxgfr.github.io) is shared with other sites: only touch toolbelt's own caches.
+// Other sites may share the origin, as at the old address: only touch toolbelt's own caches.
 // Those of earlier versions, oldest first.
 const earlier = () =>
   caches.keys().then((keys) => keys.filter((k) => k.startsWith("toolbelt-") && k !== CACHE));
@@ -172,8 +172,9 @@ export async function build(opts: BuildOptions = {}): Promise<{ outdir: string; 
   auditHtml(html);
   await writeFile(path, html);
 
-  // 4. The service worker, over everything else.
-  const files = (await listFiles(outdir)).filter((f) => f !== "index.html");
+  // 4. The service worker, over everything else. Not move.html: it copies the data of the old
+  // address, which takes the network anyway.
+  const files = (await listFiles(outdir)).filter((f) => f !== "index.html" && f !== "move.html");
   const hash = createHash("sha256");
   for (const f of [...files, "index.html"]) hash.update(f).update(await readFile(join(outdir, f)));
   await writeFile(join(outdir, "sw.js"), serviceWorker(files, hash.digest("hex").slice(0, 12)));

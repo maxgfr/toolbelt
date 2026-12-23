@@ -234,7 +234,7 @@ const GLOBAL_LINE =
 export async function helpText(): Promise<string> {
   const { GROUPS, categoryTitle } = await import("./registry");
   const lines = [
-    `toolbelt ${await version()}: ${COMMANDS.filter((c) => c.tool).length} everyday tools from https://maxgfr.github.io/toolbelt/, offline.`,
+    `toolbelt ${await version()}: ${COMMANDS.filter((c) => c.tool).length} everyday tools from https://toolbelt.maxgfr.fr/, offline.`,
     "Nothing is sent anywhere: every command runs locally.",
     "",
     "Usage: toolbelt <command> [input] [options]",

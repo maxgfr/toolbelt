@@ -302,7 +302,7 @@ export const group: CommandGroup = {
           ["Cleaned", `${after} (--clean to print it)`],
         ]);
         return {
-          text: `${lines}\n\nPNG export runs in the browser: https://maxgfr.github.io/toolbelt/#/svg-to-png`,
+          text: `${lines}\n\nPNG export runs in the browser: https://toolbelt.maxgfr.fr/#/svg-to-png`,
           json: { ...info, png: render, bytes: before, cleanedBytes: after },
         };
       },
