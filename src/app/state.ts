@@ -68,10 +68,11 @@ let onLinkChanged: (() => void) | null = null;
 /** Writes waiting for their debounce; flushed when the page is hidden or closed. */
 const unsaved = new Set<() => void>();
 
+function flush(): void {
+  for (const write of [...unsaved]) write();
+}
+
 if (typeof window !== "undefined") {
-  const flush = () => {
-    for (const write of [...unsaved]) write();
-  };
   window.addEventListener("pagehide", flush);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flush();
@@ -97,12 +98,15 @@ export function beginTool(
   hidden = {};
 }
 
-/** The link's values become the tool's own: all of them are stored, once. */
+/**
+ * The link's values become the tool's own: all of them are stored, once. What a link never holds
+ * (a history) is stored by its own changes only: this copy may be older than another tab's.
+ */
 function keepLink(): void {
   const changed = onLinkChanged;
   if (!changed) return;
   onLinkChanged = null;
-  for (const e of live.values()) e.write?.();
+  for (const e of live.values()) if (e.share) e.write?.();
   pending = null;
   changed();
 }
@@ -252,6 +256,7 @@ export function putBack(): void {
   const values = aside.peek()?.values;
   if (!values) return;
   keepLink();
+  flush();
   beginTool(current, null);
   pending = { from: "aside", values };
 }

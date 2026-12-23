@@ -77,6 +77,21 @@ test("opening a link does not replace what the tool remembered", async ({ page }
   await expect(box(page)).toHaveValue('{"mine":1}');
 });
 
+const HISTORY = '[{"expr":"1+1","value":2}]';
+
+test("a changed link leaves alone what another tab stored and links do not hold", async ({
+  page,
+}) => {
+  await page.goto(`./#/calculator?s=${link({ text: "6*7" })}`);
+  await expect(box(page)).toHaveValue("6*7");
+  // Another tab adds to the history meanwhile.
+  await page.evaluate((h) => localStorage.setItem("toolbelt:calculator:history", h), HISTORY);
+  await box(page).fill("6*8");
+  await expect.poll(() => stored(page, "calculator:text")).toBe('"6*8"');
+  await page.waitForTimeout(400);
+  expect(await stored(page, "calculator:history")).toBe(HISTORY);
+});
+
 test("a link shows what its sender saw, not the options of whoever opens it", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("toolbelt:json:sort", "true"));
   await page.goto(`./#/json?s=${link({ input: '{"b":1,"a":2}' })}`);
