@@ -4,6 +4,7 @@
  * React and SVG attribute names, style strings as objects, comments as {/* *\/}, self-closing
  * empty elements, optional wrapping in a component, and a react-native-svg flavor.
  */
+import { decodeEntities } from "../../encode/html-entities/logic";
 
 export type HNode =
   | { t: "el"; name: string; attrs: HAttr[]; children: HNode[] }
@@ -128,7 +129,7 @@ export function parseHtml(src: string): HNode[] {
     }
     i = j;
     const closes = IMPLIED[lower];
-    if (closes?.includes(top().name.toLowerCase())) stack.pop();
+    while (closes?.includes(top().name.toLowerCase())) stack.pop();
     const el: HNode & { t: "el" } = { t: "el", name, attrs, children: [] };
     top().children.push(el);
     if (selfClose || VOID.has(lower)) continue;
@@ -290,10 +291,15 @@ function escapeText(s: string): string {
   );
 }
 
+/** JSX decodes entities in text and in "…" values; what is written as JavaScript needs it done. */
+function decoded(s: string): string {
+  return s.replace(/&#?[A-Za-z0-9]+;/g, (e) => decodeEntities(e).text);
+}
+
 function attrLiteral(v: string): string {
   if (!v.includes('"')) return `"${v}"`;
   if (!v.includes("'")) return `'${v}'`;
-  return `{${JSON.stringify(v)}}`;
+  return `{${JSON.stringify(decoded(v))}}`;
 }
 
 function templateLiteral(s: string): string {
@@ -341,13 +347,13 @@ export function htmlToJsx(src: string, o: JsxOptions): JsxResult {
         continue;
       }
       if (lower === "style") {
-        out.push(`style=${styleObject(a.value, warn)}`);
+        out.push(`style=${styleObject(decoded(a.value), warn)}`);
         continue;
       }
       if (/^on[a-z]+$/i.test(name) && !custom) {
         warn("event");
         const ev = EVENTS[lower.slice(2)] ?? `on${(lower[2] ?? "").toUpperCase()}${lower.slice(3)}`;
-        out.push(`${ev}={(event) => { ${a.value.trim().replace(/;\s*$/, "")}; }}`);
+        out.push(`${ev}={(event) => { ${decoded(a.value).trim().replace(/;\s*$/, "")}; }}`);
         continue;
       }
       if (!custom) name = reactAttr(name, inSvg);
@@ -373,7 +379,9 @@ export function htmlToJsx(src: string, o: JsxOptions): JsxResult {
       }
       if (k.t === "text") {
         if (pre) {
-          lines.push(pad + (k.v.includes("\n") ? `{${JSON.stringify(k.v)}}` : escapeText(k.v)));
+          lines.push(
+            pad + (k.v.includes("\n") ? `{${JSON.stringify(decoded(k.v))}}` : escapeText(k.v)),
+          );
           return;
         }
         if (!k.v.trim()) {
@@ -408,7 +416,9 @@ export function htmlToJsx(src: string, o: JsxOptions): JsxResult {
     const as = attrs(el, inSvg, isRoot);
     if (!inSvg && lower === "textarea" && kids.length) {
       const v = kids.map((k) => (k.t === "text" ? k.v : "")).join("");
-      as.push(`defaultValue=${v.includes("\n") ? `{${JSON.stringify(v)}}` : attrLiteral(v)}`);
+      as.push(
+        `defaultValue=${v.includes("\n") ? `{${JSON.stringify(decoded(v))}}` : attrLiteral(v)}`,
+      );
       kids = [];
     }
     const oneLine = as.length ? ` ${as.join(" ")}` : "";

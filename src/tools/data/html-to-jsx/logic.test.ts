@@ -120,6 +120,26 @@ describe("html-to-jsx: content", () => {
     expect(jsx("<textarea>hi</textarea>").code).toBe('<textarea defaultValue="hi" />\n');
   });
 
+  it("decodes the entities of what becomes JavaScript", () => {
+    expect(jsx('<p style="font-family: &quot;Fira Code&quot;, monospace">x</p>').code).toBe(
+      '<p style={{ fontFamily: "\\"Fira Code\\", monospace" }}>x</p>\n',
+    );
+    expect(jsx('<b onclick="say(&#39;a&#39;) &amp;&amp; go()">x</b>').code).toContain(
+      "{(event) => { say('a') && go(); }}",
+    );
+    expect(jsx("<pre>&lt;b&gt;\n</pre>").code).toContain('{"<b>\\n"}');
+    // JSX itself decodes the ones in text and in quoted values.
+    expect(jsx('<i title="a &amp; b">&eacute;</i>').code).toBe(
+      '<i title="a &amp; b">&eacute;</i>\n',
+    );
+  });
+
+  it("closes a cell and its row when the next row opens", () => {
+    expect(jsx("<table><tr><td>a<tr><td>b</table>").code).toBe(
+      "<table>\n  <tr>\n    <td>a</td>\n  </tr>\n  <tr>\n    <td>b</td>\n  </tr>\n</table>\n",
+    );
+  });
+
   it("wraps style and script bodies in template literals", () => {
     const interp = "$" + "{x}";
     const r = jsx(`<style>.a { content: \`${interp}\` }</style><script>run()</script>`);
