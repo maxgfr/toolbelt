@@ -61,6 +61,16 @@ export function tokenize(src: string, opts: Pick<CalcOptions, "decimalComma">): 
     for (let j = 0; j < n; j++) if (!DIGIT.test(at(k + j))) return false;
     return !DIGIT.test(at(k + n));
   };
+  // Whether the parenthesis opened just before `from` separates its own arguments with ";".
+  const semicolons = (from: number) => {
+    for (let k = from, depth = 0; k < src.length && depth >= 0; k++) {
+      const c = at(k);
+      if (c === "(" || c === "[") depth++;
+      else if (c === ")" || c === "]") depth--;
+      else if (c === ";" && depth === 0) return true;
+    }
+    return false;
+  };
   while (i < src.length) {
     const c = at(i);
     if (/\s/.test(c)) {
@@ -122,7 +132,7 @@ export function tokenize(src: string, opts: Pick<CalcOptions, "decimalComma">): 
     if (c === "(" || c === "[") {
       const last = out.at(-1);
       const f = last?.t === "id" ? FUNCS[last.v.toLowerCase()] : undefined;
-      args.push(!!f && f.max > 1 && !/^[^()]*;/.test(src.slice(i + 1)));
+      args.push(!!f && f.max > 1 && !semicolons(i + 1));
       out.push({ t: "(" });
     } else if (c === ")" || c === "]") {
       args.pop();

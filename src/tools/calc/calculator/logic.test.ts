@@ -85,6 +85,14 @@ describe("calculator: arithmetic", () => {
     expect(calc("max(1, (1,000 + 1))")).toBe(1001);
   });
 
+  it("finds the semicolons of a function after a nested call, and only its own", () => {
+    expect(calc("max(abs(-2); 1,000)")).toBe(1000);
+    expect(calc("max([1 + 1] * 2; 1,000)")).toBe(1000);
+    // The semicolon belongs to the inner call: the comma still separates the outer arguments.
+    expect(calc("max(100,200 + min(1; 2))")).toBe(201);
+    expect(calc("max(min(1; 2), 100,200)")).toBe(200);
+  });
+
   it("reports errors instead of returning garbage", () => {
     expect(code(() => calc("1 / 0"))).toBe("divZero");
     expect(code(() => calc("sqrt(-1)"))).toBe("domain");
