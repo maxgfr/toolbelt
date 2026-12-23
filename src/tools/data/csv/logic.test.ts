@@ -94,6 +94,17 @@ describe("csv", () => {
       );
   });
 
+  it("keeps both values when a dotted key and a nested key share a name", () => {
+    expect(jsonToTable([{ "a.b": 1, a: { b: 2 } }, { a: { b: 3 } }])).toEqual({
+      ok: true,
+      header: ["a.b", "a.b_2"],
+      rows: [
+        ["1", "2"],
+        ["", "3"],
+      ],
+    });
+  });
+
   it("accepts arrays of arrays, of values, a single object; refuses scalars", () => {
     expect(jsonToTable([[1, 2], [3]])).toEqual({
       ok: true,

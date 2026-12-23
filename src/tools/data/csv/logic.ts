@@ -80,18 +80,39 @@ export function tableToJson(
   });
 }
 
+const dotted = (path: string[]) => path.reduce((p, k) => (p ? `${p}.${k}` : k), "");
+
 /** Nested objects become dotted keys: {a: {b: 1}} → {"a.b": 1}. Arrays stay values. */
 export function flatten(
   obj: Record<string, unknown>,
-  prefix = "",
-  out = new Map<string, unknown>(),
-) {
-  for (const [k, v] of Object.entries(obj)) {
-    const key = prefix ? `${prefix}.${k}` : k;
-    if (isPlainObject(v) && Object.keys(v).length) flatten(v, key, out);
-    else out.set(key, v);
-  }
+  name: (path: string[]) => string = dotted,
+): Map<string, unknown> {
+  const out = new Map<string, unknown>();
+  const walk = (o: Record<string, unknown>, path: string[]) => {
+    for (const [k, v] of Object.entries(o)) {
+      if (isPlainObject(v) && Object.keys(v).length) walk(v, [...path, k]);
+      else out.set(name([...path, k]), v);
+    }
+  };
+  walk(obj, []);
   return out;
+}
+
+/** One dotted name per path: when {"a.b": 1} and {a: {b: 2}} meet, the second is "a.b_2". */
+function columnNames(): (path: string[]) => string {
+  const names = new Map<string, string>();
+  const used = new Set<string>();
+  return (path) => {
+    const id = JSON.stringify(path);
+    const known = names.get(id);
+    if (known !== undefined) return known;
+    const base = dotted(path);
+    let name = base;
+    for (let n = 2; used.has(name); n++) name = `${base}_${n}`;
+    used.add(name);
+    names.set(id, name);
+    return name;
+  };
 }
 
 function cellText(v: unknown): string {
@@ -114,7 +135,10 @@ export function jsonToTable(value: unknown): JsonTable {
   }
   if (items.length && !items.some(isPlainObject))
     return { ok: true, header: ["value"], rows: items.map((v) => [cellText(v)]) };
-  const flat = items.map((it) => (isPlainObject(it) ? flatten(it) : new Map([["value", it]])));
+  const name = columnNames();
+  const flat = items.map((it) =>
+    isPlainObject(it) ? flatten(it, name) : new Map([[name(["value"]), it]]),
+  );
   const cols: string[] = [];
   const seen = new Set<string>();
   for (const m of flat)
