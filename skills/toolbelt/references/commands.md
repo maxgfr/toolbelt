@@ -3596,7 +3596,7 @@ Computed defaults depend on the moment or the language.
 | color-blind | `source` (string = "sample"), `mild` (boolean = false) |
 | svg-to-png | `tab` (string = "export"), `sizeMode` (string = "scale"), `scale` (number = 4), `width` (number = 512), `format` (string = "png"), `quality` (number = 90), `bg` (string = "#ffffff"), `transparent` (boolean = true), `round` (boolean = true), `decimals` (number = 2) |
 | image-base64 | `mode` (string = "encode") |
-| calculator | `text` (string, computed), `angle` (string = "deg"), `history` (array = []) |
+| calculator | `text` (string, computed), `angle` (string = "deg") |
 | vat | `country` (string = ""), `rate` (string = "auto"), `amount` (string = "100"), `kind` (string = "net"), `rNet` (string = "100"), `rGross` (json, computed), `withTax` (boolean = false), `rows` (array, computed) |
 | salary | `mode` (string = "france"), `amount` (number = 2500), `kind` (string = "gross"), `period` (string = "month"), `status` (string = "nonCadre"), `employee` (number = 22), `fee` (number = 8), `partTime` (number = 100), `months` (string = "12"), `tax` (number = 0), `payAmount` (number = 20), `payFrom` (string = "hour"), `hoursPerWeek` (number = 40), `daysPerWeek` (number = 5), `weeksPerYear` (number = 52) |
 | loan | `mode` (string = "payment"), `amount` (number = 200000), `rate` (number = 3.5), `duration` (number = 20), `unit` (string = "years"), `insurance` (number = 0.3), `fees` (number = 0), `budget` (number = 1200), `income` (number = 0) |

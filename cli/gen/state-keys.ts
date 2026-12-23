@@ -382,11 +382,6 @@ export const STATE_KEYS: Record<string, StateKey[]> = {
       type: "string",
       default: "deg",
     },
-    {
-      key: "history",
-      type: "array",
-      default: [],
-    },
   ],
   case: [
     {
