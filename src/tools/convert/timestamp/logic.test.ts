@@ -33,6 +33,19 @@ describe("timestamp parsing", () => {
     expect(f.ok && f.ms).toBe(1706702400500);
   });
 
+  it("reads a decimal fraction exactly, down to the nanosecond", () => {
+    const read = (s: string, unit: "s" | "ms" | "us" | "ns") => {
+      const p = parseInput(s, unit, UTC);
+      return p.ok && p.kind === "number" ? [p.ms, p.subMs] : p;
+    };
+    expect(read("1.001", "s")).toEqual([1001, 0]);
+    expect(read("1706702400.123456789", "s")).toEqual([1706702400123, 456789]);
+    expect(read("1.5", "ms")).toEqual([1, 500000]);
+    expect(read("1500.25", "us")).toEqual([1, 500250]);
+    expect(read("-1.001", "s")).toEqual([-1001, 0]);
+    expect(read("-0.0005", "s")).toEqual([-1, 500000]);
+  });
+
   it("reads ISO dates, with or without an offset", () => {
     const z = parseInput("2024-01-31T12:00:00Z", "auto", "Europe/Paris");
     expect(z.ok && z.ms).toBe(Date.UTC(2024, 0, 31, 12));

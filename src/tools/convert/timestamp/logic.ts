@@ -28,7 +28,9 @@ export type Parsed =
 /** JavaScript dates stop at ±8.64e15 ms (about ±275,000 years). */
 const MAX_MS = 8.64e15;
 
-const PER_MS: Record<Unit, bigint> = { s: 0n, ms: 1n, us: 1000n, ns: 1000000n };
+/** Digits after the point that still count, down to the nanosecond. */
+const NS_DIGITS: Record<Unit, number> = { s: 9, ms: 6, us: 3, ns: 0 };
+const NS_PER_MS = 1000000n;
 
 /**
  * The unit a bare number most likely is, by size: up to 1e11 is seconds
@@ -100,22 +102,16 @@ export function parseInput(input: string, unit: UnitChoice, zone: string): Parse
   if (num) {
     const n = Number(`${num[1]}${num[2]}.${num[3] ?? 0}`);
     const u = unit === "auto" ? detectUnit(n) : unit;
-    let ms: number;
-    let subMs = 0;
-    if (u === "s") ms = n * 1000;
-    else if (u === "ms") ms = n;
-    else {
-      // BigInt so nanoseconds keep their precision.
-      const big = BigInt(`${num[1]}${num[2]}`);
-      const per = PER_MS[u];
-      ms = Number(big / per);
-      subMs = Number(big % per) * (u === "us" ? 1000 : 1);
-      if (big < 0n && subMs) {
-        ms -= 1;
-        subMs += Number(per) * (u === "us" ? 1000 : 1);
-      }
+    // Whole nanoseconds, from the digits: a float would turn 1.001 s into 1000.9999999999999 ms.
+    const digits = NS_DIGITS[u];
+    const fraction = (num[3] ?? "").padEnd(digits, "0").slice(0, digits);
+    const ns = BigInt(`${num[1]}${num[2]}${fraction}`);
+    let ms = Number(ns / NS_PER_MS);
+    let subMs = Number(ns % NS_PER_MS);
+    if (subMs < 0) {
+      ms -= 1;
+      subMs += Number(NS_PER_MS);
     }
-    ms = Math.floor(ms);
     if (Math.abs(ms) > MAX_MS) return { ok: false, error: "range" };
     return { ok: true, ms, kind: "number", unit: u, subMs };
   }
