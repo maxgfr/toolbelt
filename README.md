@@ -52,10 +52,7 @@ anywhere) plus instructions telling the agent when to use it.
 npx skills add maxgfr/toolbelt
 ```
 
-Then ask, for example:
-
-- "Decode this JWT and tell me when it expires: eyJhbGciOi…"
-- "Diff config.old.yaml and config.yaml, then give me a toolbelt link to see it side by side."
+Then ask, for example, "Decode this JWT and tell me when it expires: eyJhbGciOi…" or "Diff config.old.yaml and config.yaml, then give me a toolbelt link to see it side by side".
 
 For visual tools (images, timers, tuner, camera), the agent gives you a link to the site with your
 input already filled in. The CLI also runs on its own: `node skills/toolbelt/scripts/toolbelt.mjs help`.
