@@ -62,6 +62,34 @@ describe("time zones", () => {
     expect(at(2, 30, "America/New_York", 10, 3)).toBe("2024-03-10T07:30:00.000Z");
   });
 
+  it("gives back every wall-clock time around a change of hour, on both sides of UTC", () => {
+    const days = [
+      ["America/New_York", 2024, 3, 10],
+      ["America/New_York", 2024, 11, 3],
+      ["America/Los_Angeles", 2026, 3, 8],
+      ["Europe/Paris", 2026, 3, 29],
+      ["Europe/Paris", 2026, 10, 25],
+      ["Australia/Sydney", 2026, 4, 5],
+      ["Australia/Sydney", 2026, 10, 4],
+    ] as const;
+    for (const [zone, year, month, day] of days) {
+      for (let hour = 0; hour < 24; hour++) {
+        const w = wallClock(zonedToUtc({ year, month, day, hour }, zone), zone);
+        // 02:00 does not exist on the day the clocks go forward: it reads 03:00.
+        const missing =
+          hour === 2 && w.hour === 3 && [3, 10].includes(month) && zone !== "Europe/Paris";
+        const missingInParis = hour === 2 && w.hour === 3 && zone === "Europe/Paris" && month === 3;
+        if (!missing && !missingInParis)
+          expect(`${zone} ${month} ${w.hour}`).toBe(`${zone} ${month} ${hour}`);
+      }
+    }
+    // An independent reference: 03:30 EDT is 07:30 UTC, 01:30 CEST is 23:30 UTC the day before.
+    const ny = { year: 2024, month: 3, day: 10, hour: 3, minute: 30 };
+    expect(zonedToUtc(ny, "America/New_York").toISOString()).toBe("2024-03-10T07:30:00.000Z");
+    const paris = { year: 2026, month: 10, day: 25, hour: 1, minute: 30 };
+    expect(zonedToUtc(paris, "Europe/Paris").toISOString()).toBe("2026-10-24T23:30:00.000Z");
+  });
+
   it("formats offsets", () => {
     expect(formatOffset(60)).toBe("+01:00");
     expect(formatOffset(-330)).toBe("-05:30");

@@ -146,19 +146,15 @@ export function zonedToUtc(
   ms = 0,
 ): Date {
   const guess = utcMs(w.year, w.month, w.day, w.hour ?? 0, w.minute ?? 0, w.second ?? 0, ms);
-  const o1 = zoneOffset(new Date(guess), zone);
-  const o2 = zoneOffset(new Date(guess - o1 * 60000), zone);
-  if (o1 === o2) {
-    // Overlap: prefer the earlier instant if the bigger offset gives the same wall time.
-    const o0 = zoneOffset(new Date(guess - o1 * 60000 - 3600000), zone);
-    if (o0 > o1) {
-      const earlier = guess - o0 * 60000;
-      if (zoneOffset(new Date(earlier), zone) === o0) return new Date(earlier);
-    }
-    return new Date(guess - o1 * 60000);
-  }
-  // The offset changed between the guess and the result: a DST gap.
-  return new Date(guess - Math.min(o1, o2) * 60000);
+  // The offsets in force the day before and the day after: a change, if any, is in between.
+  const before = zoneOffset(new Date(guess - 86400000), zone);
+  const after = zoneOffset(new Date(guess + 86400000), zone);
+  const instants = [before, after]
+    .map((o) => ({ o, t: guess - o * 60000 }))
+    .filter(({ o, t }) => zoneOffset(new Date(t), zone) === o)
+    .map(({ t }) => t);
+  // None: the time does not exist, and the old offset lands after the jump.
+  return new Date(instants.length ? Math.min(...instants) : guess - before * 60000);
 }
 
 /** 60 → "+01:00", -330 → "-05:30". */
