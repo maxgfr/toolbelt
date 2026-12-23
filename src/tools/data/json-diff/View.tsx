@@ -4,7 +4,7 @@ import { Button, CopyButton, Segmented, TextBox, Toggle } from "../../../app/ui"
 import { fmt, l, tr } from "../../../i18n";
 import { formatPath, preview } from "../_shared";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import { type Change, count, diffJson, report } from "./logic";
 
 type Filter = "all" | Change["kind"];
@@ -55,8 +55,8 @@ export default function JsonDiff() {
   const ignoreArrayOrder = useToolState("ignoreArrayOrder", false);
   const filter = useToolState<Filter>("filter", "all");
 
-  const pa = useComputed(() => (a.value.trim() ? parseJson(a.value) : null));
-  const pb = useComputed(() => (b.value.trim() ? parseJson(b.value) : null));
+  const pa = useComputed(() => (a.value.trim() ? parseExactJson(a.value) : null));
+  const pb = useComputed(() => (b.value.trim() ? parseExactJson(b.value) : null));
   const changes = useComputed(() => {
     const x = pa.value;
     const y = pb.value;

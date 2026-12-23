@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import { canonical, count, diffJson, report } from "./logic";
 
 const byIndex = { ignoreArrayOrder: false };
@@ -47,6 +48,28 @@ describe("json-diff", () => {
   it("writes a readable report", () => {
     const r = report(diffJson({ "a b": 1, x: [1] }, { "a b": 2, x: [] }, byIndex));
     expect(r).toBe("~ $['a b']: 1 → 2\n- $.x[0]: 1");
+  });
+
+  it("compares numbers by their digits, beyond what a JavaScript number holds", () => {
+    const diff = (a: string, b: string, o = byIndex) => {
+      const pa = parseExactJson(a);
+      const pb = parseExactJson(b);
+      return pa.ok && pb.ok ? report(diffJson(pa.value, pb.value, o)) : "invalid";
+    };
+    expect(diff('{"id":9007199254740992}', '{"id":9007199254740993}')).toBe(
+      "~ $.id: 9007199254740992 → 9007199254740993",
+    );
+    expect(diff("[9007199254740993]", "[-9007199254740993]")).toBe(
+      "~ $[0]: 9007199254740993 → -9007199254740993",
+    );
+    expect(diff("[1,9007199254740993]", "[9007199254740995,1]", anyOrder)).toBe(
+      "- $[1]: 9007199254740993\n+ $[0]: 9007199254740995",
+    );
+    // The same value, written another way.
+    expect(diff("[9007199254740993, 1.0]", "[9007199254740993.0, 1]")).toBe("");
+    expect(diff('{"a":{"id":9007199254740993}}', '{"a":1}')).toBe(
+      '~ $.a: {"id":9007199254740993} → 1',
+    );
   });
 
   it("canonicalizes values", () => {

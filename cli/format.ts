@@ -1,4 +1,5 @@
 /** Plain-text output helpers, so every command prints the same way. */
+import { stringifyExact } from "../src/tools/data/_exact";
 
 /** A number without locale grouping, rounded to `digits` decimals (trailing zeros dropped). */
 export function num(n: number, digits = 6): string {
@@ -50,18 +51,14 @@ export function table(rows: (string | number)[][], header?: string[]): string {
   return out.join("\n");
 }
 
-/** JSON with bigint, Uint8Array (hex), Map, Set and Date made printable. */
+/** JSON with bigint, Uint8Array (hex), Map, Set, Date and numbers kept as typed made printable. */
 export function toJson(value: unknown): string {
-  return JSON.stringify(
-    value,
-    (_k, v) => {
-      if (typeof v === "bigint") return v.toString();
-      if (v instanceof Uint8Array)
-        return Array.from(v, (b) => b.toString(16).padStart(2, "0")).join("");
-      if (v instanceof Map) return Object.fromEntries(v);
-      if (v instanceof Set) return [...v];
-      return v;
-    },
-    2,
-  );
+  return stringifyExact(value, 2, (v) => {
+    if (typeof v === "bigint") return v.toString();
+    if (v instanceof Uint8Array)
+      return Array.from(v, (b) => b.toString(16).padStart(2, "0")).join("");
+    if (v instanceof Map) return Object.fromEntries(v);
+    if (v instanceof Set) return [...v];
+    return v;
+  });
 }

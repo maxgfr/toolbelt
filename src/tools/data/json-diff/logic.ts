@@ -3,6 +3,7 @@
  * documents. Key order never matters; arrays compare by index, or as
  * multisets when their order should be ignored.
  */
+import { decimal, ExactNumber } from "../_exact";
 import { formatPath, isPlainObject, type Path, preview, setKey } from "../_shared";
 
 export interface Change {
@@ -24,6 +25,7 @@ export function canonical(v: unknown): string {
       .sort()
       .map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`)
       .join(",")}}`;
+  if (v instanceof ExactNumber) return decimal(v.text);
   return JSON.stringify(v) ?? "null";
 }
 

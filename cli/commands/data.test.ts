@@ -121,6 +121,11 @@ describe("json-diff", () => {
     expect(r.code).toBe(1);
     expect(JSON.parse(r.stdout).counts).toEqual({ added: 1, removed: 1, changed: 1 });
   });
+  it("sees and prints a change in the last digit of a large number", async () => {
+    const args = ["json-diff", "--a", '{"id":9007199254740992}', "--b", '{"id":9007199254740993}'];
+    expect(await ok(args)).toBe("~ $.id: 9007199254740992 → 9007199254740993\n");
+    expect(await ok([...args, "--json"])).toContain('"new": 9007199254740993');
+  });
   it("needs two valid documents", async () => {
     await fails(["json-diff", "old.json"], 2);
     expect(await fails(["json-diff", "old.json", "bad.json"])).toContain("bad.json");

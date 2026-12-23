@@ -28,6 +28,12 @@ async function parseJsonOrFail(text: string, what = "JSON"): Promise<unknown> {
   return p.value;
 }
 
+/** The same, with an ExactNumber for each number that a JavaScript number cannot hold. */
+async function parseExactJsonOrFail(text: string, what: string): Promise<unknown> {
+  const { withExactNumbers } = await import("../../src/tools/data/_exact");
+  return withExactNumbers(text, await parseJsonOrFail(text, what));
+}
+
 /**
  * Two inputs (old/new, schema/document): each one inline with its option, else the next
  * positional file. Returns the texts and the names to show.
@@ -422,8 +428,8 @@ export const group: CommandGroup = {
           ["a", "b"],
           "json-diff needs two documents: two files, or --a <json> --b <json>",
         );
-        const va = await parseJsonOrFail(a.text, `JSON in ${a.name}`);
-        const vb = await parseJsonOrFail(b.text, `JSON in ${b.name}`);
+        const va = await parseExactJsonOrFail(a.text, `JSON in ${a.name}`);
+        const vb = await parseExactJsonOrFail(b.text, `JSON in ${b.name}`);
         const { diffJson, count, report } = await import("../../src/tools/data/json-diff/logic");
         const { formatPath } = await import("../../src/tools/data/_shared");
         const all = diffJson(va, vb, { ignoreArrayOrder: ctx.bool("ignore-array-order") });
