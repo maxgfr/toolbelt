@@ -94,9 +94,14 @@ export function parseEnv(text: string): EnvParsed {
 
 const SAFE = /^[\w.\-/:@%+,]*$/;
 
-/** A value as it should be written after `=`: bare when safe, else double-quoted and escaped. */
+/**
+ * A value as it should be written after `=`: bare when safe, else double-quoted and escaped. A
+ * `$`, a backslash or a double quote goes in single quotes when it can: dotenv keeps the escapes
+ * of a double-quoted value, and a shell or Docker Compose expands its `$`.
+ */
 export function quoteValue(v: string): string {
   if (SAFE.test(v)) return v;
+  if (/[$\\"]/.test(v) && !/['\r\n]/.test(v)) return `'${v}'`;
   return `"${v.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n").replace(/\r/g, "\\r")}"`;
 }
 

@@ -73,6 +73,17 @@ describe("env", () => {
     expect(toEnv([1], { exportPrefix: false, sort: false })).toEqual({ ok: false });
   });
 
+  it("writes $, backslashes and double quotes so that every reader gives them back", () => {
+    expect(quoteValue("pa$$word")).toBe("'pa$$word'");
+    expect(quoteValue("C:\\new\\dir")).toBe("'C:\\new\\dir'");
+    expect(quoteValue('{"a":1}')).toBe("'{\"a\":1}'");
+    // A single quote or a line break inside leaves double quotes as the only way.
+    expect(quoteValue("it's $5")).toBe('"it\'s $5"');
+    const values = { A: "pa$$word", B: "C:\\new\\dir", C: "it's $5" };
+    const w = toEnv(values, { exportPrefix: false, sort: false });
+    expect(w.ok && parseEnv(w.text).values).toEqual(values);
+  });
+
   it("round-trips", () => {
     const values = { A: 'q"uote', B: "multi\nline", C: "back\\slash", D: "#hash", E: "" };
     const w = toEnv(values, { exportPrefix: false, sort: false });
