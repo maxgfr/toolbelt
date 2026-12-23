@@ -55,7 +55,7 @@ export function llmsTxt(): string {
     "",
     `> ${DESCRIPTION}`,
     "",
-    "Every tool runs in the browser; open one with its URL. English and French.",
+    "Every tool runs in the browser; open one with its URL. English, French and German.",
   ];
   for (const c of CATEGORIES) {
     lines.push("", `## ${c.title.en}`, "");
