@@ -3547,7 +3547,7 @@ Computed defaults depend on the moment or the language.
 | json-xml | `dir` (string = "json-xml"), `input` (string = ""), `root` (string = ""), `indent` (string = "2"), `declaration` (boolean = false), `typed` (boolean = true) |
 | docker-compose | `input` (string = "") |
 | timestamp | `input` (string, computed), `unit` (string = "auto"), `zone` (string, computed) |
-| timezones | `source` (string, computed), `date` (json, computed), `time` (json, computed), `targets` (array, computed) |
+| timezones | `source` (string, computed), `date` (json, computed), `time` (json, computed), `later` (boolean = false), `targets` (array, computed) |
 | date-calc | `mode` (string = "between"), `a` (string, computed), `aTime` (string = ""), `b` (string, computed), `bTime` (string = ""), `includeEnd` (boolean = false), `sign` (string = "+"), `dur` (object, computed), `workdays` (string = "") |
 | cron | `expr` (string = "0 9 * * 1-5"), `zone` (string, computed), `mode` (string = "explain"), `builder` (json, computed) |
 | number-base | `input` (string = "255"), `base` (number = 10), `custom` (number = 3), `group` (boolean = true), `upper` (boolean = true) |

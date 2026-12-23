@@ -3368,6 +3368,11 @@ export const STATE_KEYS: Record<string, StateKey[]> = {
       expr: "start.time",
     },
     {
+      key: "later",
+      type: "boolean",
+      default: false,
+    },
+    {
       key: "targets",
       type: "array",
       expr: "DEFAULT_TARGETS.filter((z) => z !== here)",
