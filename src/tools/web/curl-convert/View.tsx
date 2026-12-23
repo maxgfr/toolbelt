@@ -57,7 +57,8 @@ const EXAMPLE = `curl -X POST 'https://api.example.com/v1/items' \\
   --compressed -L -m 10`;
 
 export default function CurlConvert() {
-  const input = useToolState("cmd", EXAMPLE);
+  // A copied command carries cookies and tokens: never stored. In a link only when asked for.
+  const input = useToolState("cmd", EXAMPLE, { persist: false });
   const target = useToolState<Target>("target", "fetch");
   const parsed = useComputed(() => parseCurl(input.value));
   const output = useComputed(() => {
