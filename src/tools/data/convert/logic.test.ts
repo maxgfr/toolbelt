@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { detect, parseAs, parseInput, write } from "./logic";
+import { detect, type Format, parseAs, parseInput, write } from "./logic";
 
 describe("convert", () => {
   it("detects the input format", () => {
@@ -30,6 +30,27 @@ describe("convert", () => {
       ok: true,
       text: '{\n  "owner": {\n    "born": "1979-05-27"\n  }\n}',
     });
+  });
+
+  it("keeps the digits of integers too large for a JavaScript number", () => {
+    const convert = (text: string, from: Format, to: Format) => {
+      const p = parseAs(text, from);
+      const w = p.ok ? write(p.value, to) : p;
+      return w.ok ? w.text.replace(/\s+/g, " ").trim() : w;
+    };
+    const id = "9007199254740993";
+    expect(convert(`{"id":${id},"n":1}`, "json", "yaml")).toBe(`id: ${id} n: 1`);
+    expect(convert(`{"id":${id},"n":1}`, "json", "toml")).toBe(`id = ${id} n = 1`);
+    expect(convert(`{"id":${id}}`, "json", "json")).toBe(`{ "id": ${id} }`);
+    expect(convert(`id: ${id}\nn: 1`, "yaml", "json")).toBe(`{ "id": ${id}, "n": 1 }`);
+    expect(convert(`a: [-${id}, 0x10]`, "yaml", "toml")).toBe(`a = [ -${id}, 16 ]`);
+    expect(convert(`id = ${id}\nn = 1`, "toml", "json")).toBe(`{ "id": ${id}, "n": 1 }`);
+    expect(convert(`[[t]]\nid = ${id}`, "toml", "yaml")).toBe(`t: - id: ${id}`);
+    // Past 64 bits, TOML only has floats.
+    expect(convert('{"id":12345678901234567890}', "json", "yaml")).toBe("id: 12345678901234567890");
+    expect(convert('{"id":12345678901234567890}', "json", "toml")).toBe(
+      "id = 12345678901234567168.0",
+    );
   });
 
   it("reads several YAML documents as an array", () => {

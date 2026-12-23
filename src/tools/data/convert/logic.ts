@@ -1,11 +1,13 @@
 /**
  * JSON ↔ YAML ↔ TOML. Input format can be detected; every parser reports the
  * line and column of its first error. TOML dates become ISO text elsewhere.
+ * Integers too large for a JavaScript number go through as ExactNumber.
  */
 import { parse as parseToml, stringify as stringifyToml, TomlError } from "smol-toml";
 import { parseAllDocuments, stringify as stringifyYaml } from "yaml";
-import { isPlainObject, type Located, plain } from "../_shared";
-import { parseJson } from "../json/logic";
+import { ExactNumber, stringifyExact } from "../_exact";
+import { isPlainObject, type Located, plain, setKey } from "../_shared";
+import { parseExactJson, parseJson } from "../json/logic";
 
 export type Format = "json" | "yaml" | "toml";
 export type Indent = "2" | "4";
@@ -25,18 +27,43 @@ export function detect(text: string): Format {
   return "yaml";
 }
 
+/** The value with each leaf (anything but an array or an object) passed through `leaf`. */
+function mapLeaves(value: unknown, leaf: (v: unknown) => unknown): unknown {
+  if (Array.isArray(value)) return value.map((v) => mapLeaves(v, leaf));
+  if (!isPlainObject(value)) return leaf(value);
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(value)) setKey(out, k, mapLeaves(v, leaf));
+  return out;
+}
+
+/** What the YAML and TOML readers give for an integer → a number, or its digits when too large. */
+function fromBigInt(v: unknown): unknown {
+  if (typeof v !== "bigint") return v;
+  const n = Number(v);
+  return Number.isSafeInteger(n) ? n : new ExactNumber(String(v));
+}
+
+/** Back to what the YAML and TOML writers know. TOML integers stop at 64 bits, then floats. */
+function toBigInt(v: unknown, format: "yaml" | "toml"): unknown {
+  if (!(v instanceof ExactNumber)) return v;
+  if (!/^-?\d+$/.test(v.text)) return Number(v.text);
+  const n = BigInt(v.text);
+  return format === "toml" && BigInt.asIntN(64, n) !== n ? Number(n) : n;
+}
+
 function firstLine(msg: string): string {
   return (msg.split("\n")[0] ?? msg).trim();
 }
 
 export function parseAs(text: string, format: Format): Parsed {
   if (format === "json") {
-    const r = parseJson(text);
+    const r = parseExactJson(text);
     return r.ok ? { ok: true, value: r.value, format } : r;
   }
   if (format === "toml") {
     try {
-      return { ok: true, value: parseToml(text), format };
+      const value = mapLeaves(parseToml(text, { integersAsBigInt: "asNeeded" }), fromBigInt);
+      return { ok: true, value, format };
     } catch (err) {
       if (err instanceof TomlError)
         return {
@@ -49,7 +76,7 @@ export function parseAs(text: string, format: Format): Parsed {
     }
   }
   try {
-    const docs = parseAllDocuments(text);
+    const docs = parseAllDocuments(text, { intAsBigInt: true });
     const list = Array.isArray(docs) ? docs : [];
     for (const d of list) {
       const e = d.errors[0];
@@ -64,7 +91,7 @@ export function parseAs(text: string, format: Format): Parsed {
       }
     }
     // Several documents (---) become an array.
-    const values = list.map((d) => d.toJS({ maxAliasCount: 1000 }) as unknown);
+    const values = list.map((d) => mapLeaves(d.toJS({ maxAliasCount: 1000 }), fromBigInt));
     const value = values.length === 1 ? values[0] : values.length ? values : null;
     return { ok: true, value, format };
   } catch (err) {
@@ -96,11 +123,13 @@ function hasNull(v: unknown): boolean {
 export function write(value: unknown, format: Format, indent: Indent = "2"): Written {
   const n = Number(indent);
   try {
-    if (format === "json") return { ok: true, text: JSON.stringify(plain(value), null, n) ?? "" };
-    if (format === "yaml")
-      return { ok: true, text: stringifyYaml(plain(value), { indent: n, lineWidth: 0 }) };
+    if (format === "json") return { ok: true, text: stringifyExact(plain(value), n) ?? "" };
+    if (format === "yaml") {
+      const v = mapLeaves(plain(value), (x) => toBigInt(x, "yaml"));
+      return { ok: true, text: stringifyYaml(v, { indent: n, lineWidth: 0 }) };
+    }
     if (!isPlainObject(value)) return { ok: false, error: "root" };
-    const text = stringifyToml(value);
+    const text = stringifyToml(mapLeaves(value, (x) => toBigInt(x, "toml")));
     return hasNull(value) ? { ok: true, text, warning: "nulls" } : { ok: true, text };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
