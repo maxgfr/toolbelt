@@ -55,12 +55,12 @@ describe("diff", () => {
     expect(lineBreakChanges("a\nb", "a\nb", O)).toEqual([]);
     expect(lineBreakChanges("a\n", "a", O)).toEqual(["final-removed"]);
     expect(lineBreakChanges("a", "a\n", O)).toEqual(["final-added"]);
-    expect(lineBreakChanges("", "\n", O)).toEqual(["final-added"]);
     expect(lineBreakChanges("a\r\nb\r\n", "a\nb\n", O)).toEqual(["style"]);
     expect(lineBreakChanges("a\r\nb\nc", "a\nb\r\nc", O)).toEqual(["style"]);
     expect(lineBreakChanges("a\r\nb\r\n", "a\nb\nc", O)).toEqual(["final-removed", "style"]);
     // Lines added to an empty text, or a line more: the rows already say it.
     expect(lineBreakChanges("", "a\n", O)).toEqual([]);
+    expect(lineBreakChanges("", "\n", O)).toEqual([]);
     expect(lineBreakChanges("a\n", "a\nb\n", O)).toEqual([]);
     expect(lineBreakChanges("a\r\n", "a", { ...O, ignoreWhitespace: true })).toEqual([]);
   });
