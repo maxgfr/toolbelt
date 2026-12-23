@@ -81,10 +81,14 @@ export function ToolPage({ id, shared }: { id: string; shared: string | null }) 
       </main>
     );
 
+  // Until the tool is mounted, the live state is still the one of the tool before it.
+  const ready = loaded?.id === tool.id && !("error" in loaded);
+
   return (
     <main class="tool-page">
       <ToolHeader
         tool={tool}
+        ready={ready}
         onReset={() => {
           resetTool();
           setEpoch((e) => e + 1);
@@ -124,7 +128,15 @@ export function ToolPage({ id, shared }: { id: string; shared: string | null }) 
   );
 }
 
-function ToolHeader({ tool, onReset }: { tool: ToolMeta; onReset: () => void }) {
+function ToolHeader({
+  tool,
+  ready,
+  onReset,
+}: {
+  tool: ToolMeta;
+  ready: boolean;
+  onReset: () => void;
+}) {
   const fav = favorites.value.includes(tool.id);
   const cat = CATEGORIES.find((c) => c.id === tool.category);
   return (
@@ -156,10 +168,11 @@ function ToolHeader({ tool, onReset }: { tool: ToolMeta; onReset: () => void }) 
           }}
         />
         <IconButton icon="print" label={tr(S.print)} onClick={() => window.print()} />
-        <IconButton icon="reset" label={tr(S.reset)} onClick={onReset} />
+        <IconButton icon="reset" label={tr(S.reset)} disabled={!ready} onClick={onReset} />
         <IconButton
           icon="link"
           label={tr(S.share)}
+          disabled={!ready}
           onClick={async () => {
             const state = snapshot();
             const base = `${location.origin}${location.pathname}#/${tool.id}`;

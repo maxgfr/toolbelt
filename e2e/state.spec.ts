@@ -31,6 +31,30 @@ test("the reset button empties a tool for good, and can be undone", async ({ pag
   await expect(box(page)).toHaveValue("");
 });
 
+test("reset and share wait until the tool they act on is there", async ({ page }) => {
+  await type(page, "json", '{"mine":1}');
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\.js$/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.evaluate(() => {
+    location.hash = "#/counter";
+  });
+  await expect(page.locator(".tool-body")).toContainText("Loading");
+  // Until then they would reset, or share, the tool that was open before.
+  await expect(page.getByRole("button", { name: "Reset this tool" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Copy a link with this input" })).toBeDisabled();
+  release();
+  await expect(box(page)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reset this tool" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Copy a link with this input" })).toBeEnabled();
+  expect(await stored(page, "json:input")).toBe('"{\\"mine\\":1}"');
+});
+
 test("opening a link does not replace what the tool remembered", async ({ page }) => {
   await type(page, "json", '{"mine":1}');
   await page.goto(`./#/json?s=${link({ input: '{"theirs":2}' })}`);

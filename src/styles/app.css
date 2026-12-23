@@ -225,6 +225,10 @@ kbd,
   background: var(--surface-2);
   color: var(--ink);
 }
+.icon-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .icon-btn.fav-on {
   color: #d97706;
 }
