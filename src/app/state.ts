@@ -277,6 +277,19 @@ function readList(k: string): string[] {
   }
 }
 
+/**
+ * Takes the lists another tab saved: each write here is of the whole list, and would drop what
+ * was added there.
+ */
+export function followOtherTabs(target: EventTarget): void {
+  target.addEventListener("storage", (e) => {
+    const { key } = e as StorageEvent;
+    if (key === "toolbelt:favorites") favorites.value = readList(key);
+    else if (key === "toolbelt:recents") recents.value = readList(key);
+  });
+}
+if (typeof window !== "undefined") followOtherTabs(window);
+
 /** False when the browser refused the write (storage full or blocked). */
 function writeList(k: string, v: string[]): boolean {
   try {
