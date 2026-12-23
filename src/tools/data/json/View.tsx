@@ -33,7 +33,7 @@ export default function Json() {
   const sort = useToolState("sort", false);
   const parsed = useComputed(() => (input.value.trim() ? parseJson(input.value) : null));
   const output = useComputed(() =>
-    parsed.value?.ok ? formatJson(parsed.value.value, indent.value, sort.value) : "",
+    parsed.value?.ok ? formatJson(parsed.value.value, indent.value, sort.value, input.value) : "",
   );
   const p = parsed.value;
   const info = p?.ok ? jsonInfo(p.value) : null;

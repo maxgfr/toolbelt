@@ -115,7 +115,7 @@ export const group: CommandGroup = {
             json: { valid: true, ...info },
           };
         const indent = ctx.bool("minify") ? "min" : (ctx.str("indent", "2") as "2" | "4" | "tab");
-        const out = formatJson(value, indent, ctx.bool("sort-keys"));
+        const out = formatJson(value, indent, ctx.bool("sort-keys"), text);
         return { text: out, json: { valid: true, ...info, output: out } };
       },
     },

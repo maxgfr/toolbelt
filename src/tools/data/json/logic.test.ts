@@ -23,6 +23,29 @@ describe("json", () => {
     expect(formatJson({ a: 1 }, "tab")).toBe('{\n\t"a": 1\n}');
   });
 
+  it("keeps the digits a JavaScript number cannot hold", () => {
+    const format = (text: string, sort = false) => {
+      const r = parseJson(text);
+      return r.ok ? formatJson(r.value, "min", sort, text) : "";
+    };
+    expect(format('{"b": 12345678901234567890, "a": [9007199254740993, 1e400]}')).toBe(
+      '{"b":12345678901234567890,"a":[9007199254740993,1e400]}',
+    );
+    expect(format('{"b": 0.12345678901234567891, "a": 1}', true)).toBe(
+      '{"a":1,"b":0.12345678901234567891}',
+    );
+    expect(format("-12345678901234567890")).toBe("-12345678901234567890");
+    // Numbers that are exact are written as before, and digits inside a string are text.
+    expect(format('[1.0, 1e2, 0.1, 9007199254740992, "12345678901234567890"]')).toBe(
+      '[1,100,0.1,9007199254740992,"12345678901234567890"]',
+    );
+  });
+
+  it("keeps a __proto__ key when sorting", () => {
+    const r = parseJson('{"b":1,"__proto__":{"x":1}}');
+    expect(r.ok && formatJson(r.value, "min", true)).toBe('{"__proto__":{"x":1},"b":1}');
+  });
+
   it("measures structure", () => {
     expect(jsonInfo({ a: [1, 2], b: { c: 1 } })).toEqual({
       keys: 3,
