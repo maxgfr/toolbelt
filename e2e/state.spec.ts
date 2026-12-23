@@ -197,4 +197,26 @@ test.describe("on a phone", () => {
       expect(Math.min(...sizes), tool).toBeGreaterThanOrEqual(16);
     }
   });
+  test("the small buttons of a table are large enough for a finger", async ({ page }) => {
+    for (const [tool, button] of [
+      ["ascii", ".ascii-char"],
+      ["columns", ".segmented button"],
+      [`columns?s=${link({ text: "a,b" })}`, ".columns-head"],
+      ["css-units", ".css-units-pick"],
+      ["jsonpath", ".jsonpath-chip"],
+      ["loan", ".loan-toggle"],
+      ["mime", ".mime-ext"],
+      ["units", ".un-pick"],
+    ] as const) {
+      await page.goto(`./#/${tool}`);
+      await expect(page.locator(button).first()).toBeVisible();
+      const sizes = await page.locator(button).evaluateAll((els) =>
+        els.map((e) => {
+          const box = e.getBoundingClientRect();
+          return Math.min(box.width, box.height);
+        }),
+      );
+      expect(Math.min(...sizes), tool).toBeGreaterThanOrEqual(28);
+    }
+  });
 });

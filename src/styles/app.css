@@ -975,9 +975,26 @@ kbd {
   .segmented button {
     min-height: 36px;
   }
+  .segmented button {
+    min-width: 32px;
+  }
   .icon-btn {
     width: 40px;
     height: 40px;
+  }
+  /* The buttons that look like the text of a table or a small tag. */
+  html .ascii-char,
+  html .columns-head,
+  html .css-units-pick,
+  html .jsonpath-chip,
+  html .loan-toggle,
+  html .mime-ext,
+  html .un-pick {
+    min-width: 32px;
+    min-height: 32px;
+  }
+  html .css-units-pick {
+    text-align: inherit;
   }
 }
 
