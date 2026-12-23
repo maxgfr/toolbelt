@@ -192,6 +192,26 @@ describe("docker-compose: compose file", () => {
     expect(doc.volumes).toEqual({ cache: {} });
   });
 
+  it("keeps a literal dollar sign literal, and variables variable", () => {
+    const { doc } = compose(
+      `docker run -e 'PASS=pa$word' -e "COST=\\$5" -e "HOME=$HOME" --health-cmd 'test $X' nginx`,
+    );
+    expect(doc.services.nginx).toMatchObject({
+      environment: ["PASS=pa$$word", "COST=$$5", "HOME=$HOME"],
+      healthcheck: { test: ["CMD-SHELL", "test $$X"] },
+    });
+  });
+
+  it("reads $(pwd), which compose would refuse, as the variable", () => {
+    const pwd = "$" + "{PWD}";
+    const { doc } = compose('docker run -v $(pwd):/app -v "$(pwd)/data:/data" -u $(id -u) nginx');
+    expect(doc.services.nginx).toMatchObject({
+      image: "nginx",
+      volumes: [`${pwd}:/app`, `${pwd}/data:/data`],
+      user: "$(id -u)",
+    });
+  });
+
   it("warns about flags compose cannot express", () => {
     const { warnings } = compose("docker run -P --cidfile /tmp/id --network-alias x --weird nginx");
     expect(warnings).toEqual([

@@ -10,8 +10,15 @@ import { Document, isMap, isScalar, isSeq } from "yaml";
 
 export type Tokenized = { ok: true; commands: string[][] } | { ok: false; line: number };
 
-/** Splits shell text into commands of words. Variables ($X) are kept as written. */
-export function tokenize(src: string): Tokenized {
+/** `$(command)`, which compose cannot run; `$(pwd)` becomes the variable it can read. */
+const SUBSTITUTION = /^\$\([^()\n]*\)/;
+const substitution = (s: string) => s.replace(/^\$\(\s*pwd\s*\)$/, "$${PWD}");
+
+/**
+ * Splits shell text into commands of words. Variables ($X) are kept as written. A `$` that the
+ * shell takes literally (quoted '…' or escaped) is written as `dollar`.
+ */
+export function tokenize(src: string, dollar = "$"): Tokenized {
   const commands: string[][] = [];
   let words: string[] = [];
   let word: string | null = null;
@@ -38,7 +45,11 @@ export function tokenize(src: string): Tokenized {
         continue;
       }
     }
-    if (c === "\n") {
+    const sub = c === "$" ? SUBSTITUTION.exec(s.slice(i))?.[0] : undefined;
+    if (sub) {
+      word = (word ?? "") + substitution(sub);
+      i += sub.length - 1;
+    } else if (c === "\n") {
       line++;
       endCommand();
     } else if (c === " " || c === "\t") endWord();
@@ -53,7 +64,7 @@ export function tokenize(src: string): Tokenized {
       if (end < 0) return { ok: false, line };
       const body = s.slice(i + 1, end);
       line += body.split("\n").length - 1;
-      word = (word ?? "") + body;
+      word = (word ?? "") + body.split("$").join(dollar);
       i = end;
     } else if (c === '"') {
       let j = i + 1;
@@ -68,10 +79,16 @@ export function tokenize(src: string): Tokenized {
             continue;
           }
           if ('"\\$`'.includes(e)) {
-            body += e;
+            body += e === "$" ? dollar : e;
             j++;
             continue;
           }
+        }
+        const inner = d === "$" ? SUBSTITUTION.exec(s.slice(j))?.[0] : undefined;
+        if (inner) {
+          body += substitution(inner);
+          j += inner.length - 1;
+          continue;
         }
         if (d === "\n") line++;
         body += d;
@@ -80,7 +97,7 @@ export function tokenize(src: string): Tokenized {
       word = (word ?? "") + body;
       i = j;
     } else if (c === "\\" && next !== undefined) {
-      word = (word ?? "") + next;
+      word = (word ?? "") + (next === "$" ? dollar : next);
       i++;
     } else word = (word ?? "") + c;
   }
@@ -585,7 +602,8 @@ export function runArgs(words: string[]): string[] | null {
 
 /** Converts one or more docker run commands to a compose file. */
 export function toCompose(src: string, o: Partial<ComposeOptions> = {}): ComposeResult {
-  const tk = tokenize(src);
+  // Compose reads $X like the shell does, and $$ as a plain dollar sign.
+  const tk = tokenize(src, "$$");
   if (!tk.ok) return tk;
   const warnings: Warning[] = [];
   const services: Obj = {};
