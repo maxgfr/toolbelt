@@ -108,7 +108,7 @@ type HistoryItem = {
 export default function Calculator() {
   const text = useToolState("text", tr(EXAMPLE));
   const angle = useToolState<Angle>("angle", "deg");
-  const history = useToolState<HistoryItem[]>("history", []);
+  const history = useToolState<HistoryItem[]>("history", [], { share: false });
   const area = useRef<HTMLTextAreaElement>(null);
   const side = useRef<HTMLElement>(null);
 
