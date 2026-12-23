@@ -73,6 +73,17 @@ describe("url-parser", () => {
     expect(queryToJson("https://ex.com/?q=%C3%A9#frag")).toEqual({ q: "é" });
   });
 
+  it("treats __proto__ and constructor as ordinary keys", () => {
+    try {
+      const o = queryToJson("?__proto__[polluted]=1&constructor=2");
+      expect(Object.keys(o)).toEqual(["__proto__", "constructor"]);
+      expect(o.constructor as unknown).toBe("2");
+      expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    } finally {
+      delete (Object.prototype as unknown as Record<string, unknown>).polluted;
+    }
+  });
+
   it("converts JSON to a query string and back", () => {
     const q = jsonToQuery('{"q":"a b","page":2,"tags":["x","y"],"f":{"min":1},"n":null}');
     expect(q).toBe("q=a+b&page=2&tags=x&tags=y&f%5Bmin%5D=1&n=");

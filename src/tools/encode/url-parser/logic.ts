@@ -2,6 +2,7 @@
  * URL parsing with the WHATWG URL parser: parts, decoded query parameters, rebuilding a URL from
  * edited parameters, and query string ↔ JSON (repeated keys become arrays, `a[b]` nests).
  */
+import { setKey } from "../../data/_shared";
 import { fail } from "../_shared";
 
 export type Param = [key: string, value: string];
@@ -102,23 +103,23 @@ function keyPath(key: string): string[] {
 function assign(target: JsonObject, path: string[], value: string): void {
   const [head, ...rest] = path;
   if (head === undefined) return;
+  // Own keys only: "?__proto__[x]=1" or "?constructor=1" must not reach Object.prototype.
+  const prev = Object.hasOwn(target, head) ? target[head] : undefined;
   if (!rest.length) {
-    const prev = target[head];
-    if (prev === undefined) target[head] = value;
+    if (prev === undefined) setKey(target, head, value);
     else if (Array.isArray(prev)) prev.push(value);
-    else target[head] = [prev, value];
+    else setKey(target, head, [prev, value]);
     return;
   }
   if (rest[0] === "" && rest.length === 1) {
-    const prev = target[head];
     if (Array.isArray(prev)) prev.push(value);
-    else target[head] = prev === undefined ? [value] : [prev as JsonValue, value];
+    else setKey(target, head, prev === undefined ? [value] : [prev, value]);
     return;
   }
-  let child = target[head];
+  let child = prev;
   if (!child || typeof child !== "object" || Array.isArray(child)) {
     child = {};
-    target[head] = child;
+    setKey(target, head, child);
   }
   assign(child, rest, value);
 }
