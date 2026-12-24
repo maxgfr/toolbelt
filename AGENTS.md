@@ -45,8 +45,8 @@ calculators), `life` (timers, chance & devices).
 - **Formatting**: numbers with `fmt()`, and anything else locale-aware (dates, `Intl.*`,
   `toLocaleString`) with `locale()` from `src/i18n` — never `lang.value === "fr" ? … : …`.
   Per-language data (word lists, alphabets, examples) with `pick({ en, fr, de })`.
-- **Language**: the UI follows the browser's first language among en/fr/de (English otherwise);
-  only a choice in the header list is stored.
+- **Language**: the UI opens in English, whatever the browser's language; only a choice in the
+  header list (en/fr/de) changes it, and only that is stored.
 - **State**: `useToolState(key, initial, { persist?, share? })` from `src/app/state.ts` instead
   of `useState` for anything the user typed or chose: it survives reloads and goes into share
   links. Use `{ persist: false, share: false }` for secrets (passwords, keys, HMAC secrets).

@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { detectLang, fmt, type L10n, l, lang, locale, pick, tr } from "./index";
 
 describe("i18n", () => {
-  it("follows the first browser language it speaks, English otherwise", () => {
+  it("takes the first language it speaks, English otherwise", () => {
     expect(detectLang(["de-CH", "en"])).toBe("de");
     expect(detectLang(["fr-BE"])).toBe("fr");
     expect(detectLang(["es-ES", "fr-FR", "en"])).toBe("fr");

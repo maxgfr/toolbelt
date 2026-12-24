@@ -222,17 +222,22 @@ test("the language list translates the page, and the choice stays", async ({ pag
   await expect(page.locator(".tool-head h1")).toHaveText(counter?.title.fr ?? "");
 });
 
-for (const [browser, expected] of [
+for (const [browser, picked] of [
   ["de-DE", "de"],
   ["fr-CA", "fr"],
-  ["es-ES", "en"],
 ] as const) {
   test.describe(`a ${browser} browser`, () => {
     test.use({ locale: browser });
-    test(`starts in ${expected}`, async ({ page }) => {
+    test(`starts in en, and in ${picked} once it is picked`, async ({ page }) => {
+      const list = page.locator(".lang-select select");
       await page.goto("./");
-      await expect(page.locator("html")).toHaveAttribute("lang", expected);
-      await expect(page.locator(".lang-select select")).toHaveValue(expected);
+      await expect(page.locator("html")).toHaveAttribute("lang", "en");
+      await expect(list).toHaveValue("en");
+      expect(await page.evaluate(() => localStorage.getItem("toolbelt:lang"))).toBeNull();
+      await list.selectOption(picked);
+      await page.reload();
+      await expect(page.locator("html")).toHaveAttribute("lang", picked);
+      await expect(list).toHaveValue(picked);
     });
   });
 }

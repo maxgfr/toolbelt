@@ -5,8 +5,8 @@ JWT, hash a file, explain a cron expression, but also VAT, gross to net salary, 
 dice roll, a tuner or a favicon… Everything runs in your browser. There is no server and no
 tracking, nothing you type leaves the tab, and once loaded it works offline. One exception: the
 text you have read aloud, when you pick a voice marked "online", which your browser may send to the
-service behind that voice (the tool warns you). English, French and German: the language of your
-browser, or English; a choice in the header list is kept.
+service behind that voice (the tool warns you). It opens in English;
+French and German are in the header list, and the choice is kept.
 
 **→ [toolbelt.maxgfr.fr](https://toolbelt.maxgfr.fr/)**
 

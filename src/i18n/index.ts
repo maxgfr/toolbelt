@@ -1,8 +1,8 @@
 /**
  * Three languages: English, French and German. Every user-facing string is an
  * `L10n` written next to the code that shows it; `tr()` picks the current one.
- * The language follows the browser when it is one of these (English
- * otherwise), and a choice made in the header list is remembered.
+ * The page opens in English, and a choice made in the header list is
+ * remembered.
  */
 import { effect, signal } from "@preact/signals";
 
@@ -27,7 +27,7 @@ function isLang(v: unknown): v is Lang {
   return LANGS.some((x) => x.id === v);
 }
 
-/** The first of the browser's preferred languages that toolbelt speaks, or English. */
+/** The first of these languages that toolbelt speaks, or English (the CLI reads LANG with it). */
 export function detectLang(preferred: readonly string[]): Lang {
   for (const tag of preferred) {
     const base = tag.toLowerCase().split(/[-_]/)[0];
@@ -41,8 +41,7 @@ function initial(): Lang {
     const saved = localStorage.getItem(KEY);
     if (isLang(saved)) return saved;
   } catch {}
-  if (typeof navigator === "undefined") return "en";
-  return detectLang(navigator.languages?.length ? navigator.languages : [navigator.language ?? ""]);
+  return "en";
 }
 
 export const lang = signal<Lang>(typeof window === "undefined" ? "en" : initial());
