@@ -2,6 +2,7 @@
  * JSON tree viewer helpers: node types and sizes, children, search (matches and the ancestors
  * to open), a bounded "expand all", and the JSONPath / JSON Pointer of a node.
  */
+import { ExactNumber } from "../_exact";
 import { isPlainObject, type Path } from "../_shared";
 
 export type NodeType = "object" | "array" | "string" | "number" | "boolean" | "null";
@@ -10,6 +11,7 @@ export function typeOf(v: unknown): NodeType {
   if (v === null || v === undefined) return "null";
   if (Array.isArray(v)) return "array";
   if (isPlainObject(v)) return "object";
+  if (v instanceof ExactNumber) return "number";
   const t = typeof v;
   return t === "string" || t === "number" || t === "boolean" ? t : "null";
 }

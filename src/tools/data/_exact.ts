@@ -4,6 +4,10 @@
  */
 export class ExactNumber {
   constructor(readonly text: string) {}
+
+  toString(): string {
+    return this.text;
+  }
 }
 
 /** The value of a JSON number as significant digits and a power of ten: "-1.50" → "-15e-1". */
@@ -23,6 +27,39 @@ function isExact(n: string): boolean {
   return Number.isFinite(v) && decimal(String(v)) === decimal(n);
 }
 
+/** An integer written out in digits, past what a JavaScript number holds one by one. */
+function isLargeInteger(n: string): boolean {
+  return /^-?\d+$/.test(n) && !Number.isSafeInteger(Number(n));
+}
+
+/** A JSON number as a JavaScript number, or as an ExactNumber when that would round it. */
+export function exactNumber(n: string): number | ExactNumber {
+  return isExact(n) ? Number(n) : new ExactNumber(n);
+}
+
+export function isNumeric(v: unknown): v is number | ExactNumber {
+  return typeof v === "number" ? Number.isFinite(v) : v instanceof ExactNumber;
+}
+
+/** Orders two numbers by all their digits: negative, zero or positive, as a sort expects. */
+export function compareNumbers(a: number | ExactNumber, b: number | ExactNumber): number {
+  if (typeof a === "number" && typeof b === "number") return a < b ? -1 : a > b ? 1 : 0;
+  const read = (v: number | ExactNumber) => {
+    const [digits = "0", exponent = "0"] = decimal(String(v)).replace(/^-/, "").split("e");
+    return { digits, size: digits.length + Number(exponent) };
+  };
+  const sign = (v: number | ExactNumber) => {
+    const d = decimal(String(v));
+    return d === "0" ? 0 : d.startsWith("-") ? -1 : 1;
+  };
+  if (sign(a) !== sign(b)) return sign(a) - sign(b);
+  const x = read(a);
+  const y = read(b);
+  // Both start with a digit that is not zero: the longer one is larger, then the digits decide.
+  const order = x.size - y.size || (x.digits < y.digits ? -1 : x.digits > y.digits ? 1 : 0);
+  return order * sign(a);
+}
+
 /** A string (escaped as JSON writes it) that `json`, written by JSON.stringify, does not hold. */
 function freeMark(json: string): string {
   let mark = "\\u0000number";
@@ -37,10 +74,22 @@ const STRING_OR_NUMBER = /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
  * rounded. The very same `value` when none was.
  */
 export function withExactNumbers(text: string, value: unknown): unknown {
+  return keepNumbers(text, value, (n) => !isExact(n));
+}
+
+/**
+ * The same, with an ExactNumber for each large integer, rounded or not: once read, nothing
+ * tells the id 9007199254740992 from a measure written 9.007199254740992e15.
+ */
+export function withLargeIntegers(text: string, value: unknown): unknown {
+  return keepNumbers(text, value, isLargeInteger);
+}
+
+function keepNumbers(text: string, value: unknown, keep: (n: string) => boolean): unknown {
   const kept: string[] = [];
   let mark = "";
   const guarded = text.replace(STRING_OR_NUMBER, (token) => {
-    if (token.startsWith('"') || isExact(token)) return token;
+    if (token.startsWith('"') || !keep(token)) return token;
     // Compared with the value written back, not with the text: a string there can spell the
     // mark with other escapes.
     mark ||= freeMark(JSON.stringify(value));

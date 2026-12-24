@@ -1,5 +1,5 @@
 /** JSON: validate (with the error's line and column), format, minify, sort keys. */
-import { ExactNumber, stringifyExact, withExactNumbers } from "../_exact";
+import { ExactNumber, stringifyExact, withExactNumbers, withLargeIntegers } from "../_exact";
 import { setKey } from "../_shared";
 
 export type ParseResult =
@@ -33,6 +33,12 @@ export function parseJson(text: string): ParseResult {
 export function parseExactJson(text: string): ParseResult {
   const p = parseJson(text);
   return p.ok ? { ok: true, value: withExactNumbers(text, p.value) } : p;
+}
+
+/** Like parseJson, with an ExactNumber for each large integer, to describe its type. */
+export function parseTypedJson(text: string): ParseResult {
+  const p = parseJson(text);
+  return p.ok ? { ok: true, value: withLargeIntegers(text, p.value) } : p;
 }
 
 export function sortKeys(value: unknown): unknown {

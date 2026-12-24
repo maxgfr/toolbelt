@@ -4,7 +4,15 @@
  * become optional, `null` makes a value nullable, mixed values fall back to the language's
  * "any JSON" type (Python writes a real union). Nested objects get a type named after their key.
  */
-import { infer, type Named, nameShapes, type ObjectShape, pascal, type Shape } from "../_infer";
+import {
+  infer,
+  integerSize,
+  type Named,
+  nameShapes,
+  type ObjectShape,
+  pascal,
+  type Shape,
+} from "../_infer";
 
 export type Lang = "go" | "rust" | "kotlin" | "java" | "csharp" | "python" | "swift" | "dart";
 
@@ -137,6 +145,7 @@ const TAKEN: Record<Lang, string[]> = {
     "Map",
     "Any",
     "Long",
+    "ULong",
     "Double",
     "Boolean",
     "Int",
@@ -153,6 +162,7 @@ const TAKEN: Record<Lang, string[]> = {
     "Double",
     "Boolean",
     "Integer",
+    "BigInteger",
     "Record",
     "Override",
   ],
@@ -161,6 +171,7 @@ const TAKEN: Record<Lang, string[]> = {
   swift: [
     "String",
     "Int",
+    "UInt64",
     "Double",
     "Bool",
     "Data",
@@ -232,6 +243,10 @@ function core(s: Shape): Shape {
 interface TypeMap {
   str: string;
   int: string;
+  /** Past the signed 64 bits; `float` when the language has nothing for it. */
+  uint?: string;
+  /** Past the unsigned 64 bits, or with negative ones; `float` likewise. */
+  bigint?: string;
   float: string;
   bool: string;
   any: string;
@@ -259,8 +274,13 @@ function baseExpr(s: Shape, m: TypeMap, c: Ctx): string {
   switch (s.k) {
     case "string":
       return m.str;
-    case "integer":
-      return m.int;
+    case "integer": {
+      const size = integerSize(s);
+      if (size === "int64") return m.int;
+      const t = (size === "uint64" ? m.uint : m.bigint) ?? m.float;
+      c.uses.add(t);
+      return t;
+    }
     case "number":
       return m.float;
     case "boolean":
@@ -337,6 +357,7 @@ function rootAlias(g: Gen, m: TypeMap): string | null {
 const GO: TypeMap = {
   str: "string",
   int: "int64",
+  uint: "uint64",
   float: "float64",
   bool: "bool",
   any: "any",
@@ -366,6 +387,7 @@ function toGo(value: unknown, o: CodeOptions): string {
 const RUST: TypeMap = {
   str: "String",
   int: "i64",
+  uint: "u64",
   float: "f64",
   bool: "bool",
   any: "serde_json::Value",
@@ -397,6 +419,7 @@ function toRust(value: unknown, o: CodeOptions): string {
 const KOTLIN: TypeMap = {
   str: "String",
   int: "Long",
+  uint: "ULong",
   float: "Double",
   bool: "Boolean",
   any: "JsonElement",
@@ -435,6 +458,8 @@ const BOX: Record<string, string> = { long: "Long", double: "Double", boolean: "
 const JAVA: TypeMap = {
   str: "String",
   int: "long",
+  uint: "BigInteger",
+  bigint: "BigInteger",
   float: "double",
   bool: "boolean",
   any: "Object",
@@ -474,6 +499,7 @@ function toJava(value: unknown, o: CodeOptions): string {
   });
   const imports = [
     renamed && "import com.fasterxml.jackson.annotation.JsonProperty;",
+    g.ctx.uses.has("BigInteger") && "import java.math.BigInteger;",
     g.ctx.uses.has("list") && "import java.util.List;",
     g.ctx.uses.has("map") && "import java.util.Map;",
   ].filter((x): x is string => !!x);
@@ -483,6 +509,7 @@ function toJava(value: unknown, o: CodeOptions): string {
 const CSHARP: TypeMap = {
   str: "string",
   int: "long",
+  uint: "ulong",
   float: "double",
   bool: "bool",
   any: "object",
@@ -514,6 +541,8 @@ function toCSharp(value: unknown, o: CodeOptions): string {
 const PYTHON: TypeMap = {
   str: "str",
   int: "int",
+  uint: "int",
+  bigint: "int",
   float: "float",
   bool: "bool",
   any: "Any",
@@ -566,6 +595,7 @@ function toPython(value: unknown, o: CodeOptions): string {
 const SWIFT: TypeMap = {
   str: "String",
   int: "Int",
+  uint: "UInt64",
   float: "Double",
   bool: "Bool",
   any: "JSONValue",
@@ -651,7 +681,9 @@ function dartDecode(s: Shape, src: string, c: Ctx, depth: number): string {
     case "boolean":
       return `${src} as bool${n}`;
     case "integer":
-      return `${src} as int${n}`;
+      // jsonDecode reads an integer past the signed 64 bits as a double.
+      if (integerSize(k) === "int64") return `${src} as int${n}`;
+      return `(${src} as num${n})${n}.toDouble()`;
     case "number":
       return `(${src} as num${n})${n}.toDouble()`;
     case "array": {

@@ -4,7 +4,7 @@ import { useToolState } from "../../../app/state";
 import { Field, Segmented, TextBox } from "../../../app/ui";
 import { l, tr } from "../../../i18n";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseTypedJson } from "../json/logic";
 import { type CodeOptions, LANGS, type Lang, toCode } from "./logic";
 
 const T = {
@@ -69,7 +69,7 @@ export default function JsonToCode() {
   const java = useToolState<CodeOptions["java"]>("java", "record");
   const python = useToolState<CodeOptions["python"]>("python", "dataclass");
 
-  const parsed = useComputed(() => (input.value.trim() ? parseJson(input.value) : null));
+  const parsed = useComputed(() => (input.value.trim() ? parseTypedJson(input.value) : null));
   const output = useComputed(() => {
     const p = parsed.value;
     if (!p?.ok) return "";

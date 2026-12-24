@@ -2,9 +2,10 @@ import { useComputed } from "@preact/signals";
 import { useToolState } from "../../../app/state";
 import { Button, Segmented, TextBox } from "../../../app/ui";
 import { fmt, l, tr } from "../../../i18n";
+import { stringifyExact } from "../_exact";
 import { formatPath, preview } from "../_shared";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import { PRESETS, type QueryError, query, SAMPLE } from "./logic";
 
 type Show = "values" | "paths";
@@ -94,7 +95,7 @@ export default function JsonPath() {
   const q = useToolState("query", "$.store.book[*].author");
   const show = useToolState<Show>("show", "values");
 
-  const parsed = useComputed(() => (input.value.trim() ? parseJson(input.value) : null));
+  const parsed = useComputed(() => (input.value.trim() ? parseExactJson(input.value) : null));
   const result = useComputed(() => {
     const p = parsed.value;
     return p?.ok ? query(p.value, q.value) : null;
@@ -103,9 +104,8 @@ export default function JsonPath() {
     const r = result.value;
     if (!r?.ok) return "";
     return show.value === "values"
-      ? JSON.stringify(
+      ? stringifyExact(
           r.nodes.map((n) => n.value),
-          null,
           2,
         )
       : r.nodes.map((n) => formatPath(n.path)).join("\n");

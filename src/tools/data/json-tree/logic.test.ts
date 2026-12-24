@@ -1,8 +1,10 @@
 import { describe, expect, it } from "bun:test";
+import { parseExactJson } from "../json/logic";
 import {
   entries,
   expandAll,
   getAt,
+  isContainer,
   jsonPointer,
   pathKey,
   scalarText,
@@ -115,5 +117,17 @@ describe("json-tree", () => {
   it("counts nodes and depth", () => {
     expect(treeStats(doc)).toEqual({ nodes: 13, depth: 5 });
     expect(treeStats(1)).toEqual({ nodes: 1, depth: 0 });
+  });
+
+  it("shows and finds a number a JavaScript number cannot hold", () => {
+    const p = parseExactJson('{"id":12345678901234567890}');
+    const root = p.ok ? p.value : null;
+    const id = getAt(root, ["id"]);
+    expect(typeOf(id)).toBe("number");
+    expect(isContainer(id)).toBe(false);
+    expect(scalarText(id)).toBe("12345678901234567890");
+    expect(search(root, "4567890").hits.has(pathKey(["id"]))).toBe(true);
+    expect(search(root, "4567000").count).toBe(0);
+    expect(treeStats(root)).toEqual({ nodes: 2, depth: 1 });
   });
 });

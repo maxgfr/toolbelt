@@ -4,6 +4,7 @@
  * with ==, !=, <, <=, >, >=, !, && and ||. Every result comes with its path.
  */
 
+import { compareNumbers, exactNumber, isNumeric } from "../_exact";
 import { isPlainObject, type Path } from "../_shared";
 import { canonical } from "../json-diff/logic";
 
@@ -169,7 +170,7 @@ function parser(src: string) {
     const num = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(src.slice(pos));
     if (num) {
       pos += num[0].length;
-      return { t: "lit", v: Number(num[0]) };
+      return { t: "lit", v: exactNumber(num[0]) };
     }
     for (const [word, v] of [
       ["true", true],
@@ -314,13 +315,11 @@ function compare(op: Op, a: unknown, b: unknown): boolean {
     const eq = a === NOTHING || b === NOTHING ? a === b : canonical(a) === canonical(b);
     return op === "==" ? eq : !eq;
   }
-  const comparable =
-    (typeof a === "number" && typeof b === "number") ||
-    (typeof a === "string" && typeof b === "string");
-  if (!comparable) return false;
-  const x = a as number | string;
-  const y = b as number | string;
-  return op === "<" ? x < y : op === "<=" ? x <= y : op === ">" ? x > y : x >= y;
+  let order: number;
+  if (isNumeric(a) && isNumeric(b)) order = compareNumbers(a, b);
+  else if (typeof a === "string" && typeof b === "string") order = a < b ? -1 : a > b ? 1 : 0;
+  else return false;
+  return op === "<" ? order < 0 : op === "<=" ? order <= 0 : op === ">" ? order > 0 : order >= 0;
 }
 
 function test(e: Expr, current: unknown, root: unknown): boolean {

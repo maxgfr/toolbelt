@@ -2,9 +2,10 @@ import { type Signal, useComputed, useSignal, useSignalEffect } from "@preact/si
 import { useToolState } from "../../../app/state";
 import { Button, CopyButton, Output, Panel, Stats, TextBox, Toggle } from "../../../app/ui";
 import { fmt, type L10n, l, tr } from "../../../i18n";
+import { stringifyExact } from "../_exact";
 import { formatPath, type Path } from "../_shared";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson } from "../json/logic";
 import {
   entries,
   expandAll,
@@ -223,7 +224,7 @@ export default function JsonTree() {
   const limits = useSignal<Map<string, number>>(new Map());
   const selected = useSignal<string | null>(null);
 
-  const parsed = useComputed(() => (input.value.trim() ? parseJson(input.value) : null));
+  const parsed = useComputed(() => (input.value.trim() ? parseExactJson(input.value) : null));
   const found = useComputed(() => {
     const p = parsed.value;
     return p?.ok && query.value.trim() ? search(p.value, query.value) : null;
@@ -253,7 +254,7 @@ export default function JsonTree() {
   const f = found.value;
   const selPath = selected.value ? (JSON.parse(selected.value) as Path) : null;
   const selValue = p?.ok && selPath ? getAt(p.value, selPath) : undefined;
-  const selText = selPath && selValue !== undefined ? JSON.stringify(selValue, null, 2) : "";
+  const selText = selPath && selValue !== undefined ? stringifyExact(selValue, 2) : "";
 
   const ctx: Ctx | null = p?.ok
     ? {

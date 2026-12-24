@@ -34,6 +34,12 @@ async function parseExactJsonOrFail(text: string, what = "JSON"): Promise<unknow
   return withExactNumbers(text, await parseJsonOrFail(text, what));
 }
 
+/** The same, with an ExactNumber for each large integer, to describe its type. */
+async function parseTypedJsonOrFail(text: string): Promise<unknown> {
+  const { withLargeIntegers } = await import("../../src/tools/data/_exact");
+  return withLargeIntegers(text, await parseJsonOrFail(text));
+}
+
 /**
  * Two inputs (old/new, schema/document): each one inline with its option, else the next
  * positional file. Returns the texts and the names to show.
@@ -486,8 +492,9 @@ export const group: CommandGroup = {
               "missing JSON document: after the query, with --file <path>, or on stdin",
             );
           });
-        const doc = await parseJsonOrFail(text);
+        const doc = await parseExactJsonOrFail(text);
         const { query } = await import("../../src/tools/data/jsonpath/logic");
+        const { stringifyExact } = await import("../../src/tools/data/_exact");
         const { formatPath } = await import("../../src/tools/data/_shared");
         const r = query(doc, q);
         if (!r.ok) {
@@ -505,9 +512,8 @@ export const group: CommandGroup = {
         return {
           text: ctx.bool("paths")
             ? nodes.map((n) => n.path).join("\n")
-            : JSON.stringify(
+            : stringifyExact(
                 nodes.map((n) => n.value),
-                null,
                 2,
               ),
           json: nodes,
@@ -821,7 +827,7 @@ export const group: CommandGroup = {
         },
       ],
       async run(ctx) {
-        const value = await parseJsonOrFail(await input(ctx));
+        const value = await parseTypedJsonOrFail(await input(ctx));
         const { toCode } = await import("../../src/tools/data/json-to-code/logic");
         const out = toCode(value, {
           lang: ctx.str("to", "go") as Parameters<typeof toCode>[1]["lang"],
@@ -873,7 +879,7 @@ export const group: CommandGroup = {
         if (!ctx.bool("validate")) {
           if (ctx.str("schema") !== undefined || ctx.str("doc") !== undefined)
             throw new UsageError("--schema and --doc need --validate");
-          const value = await parseJsonOrFail(await input(ctx));
+          const value = await parseTypedJsonOrFail(await input(ctx));
           const schema = logic.inferSchema(value, { formats, strict: ctx.bool("strict") });
           const out = JSON.stringify(schema, null, 2);
           return { text: out, json: schema };
@@ -883,10 +889,10 @@ export const group: CommandGroup = {
           ["schema", "doc"],
           "json-schema --validate needs a schema and a document: two files, or --schema <json> --doc <json>",
         );
-        const schema = await parseJsonOrFail(s.text, `JSON in ${s.name}`);
+        const schema = await parseExactJsonOrFail(s.text, `JSON in ${s.name}`);
         if (!logic.isSchema(schema))
           throw new CliError("a schema must be a JSON object or a boolean.");
-        const doc = await parseJsonOrFail(d.text, `JSON in ${d.name}`);
+        const doc = await parseExactJsonOrFail(d.text, `JSON in ${d.name}`);
         const { formatPath } = await import("../../src/tools/data/_shared");
         const errors = logic.validate(doc, schema, { formats }).map((e) => ({
           path: formatPath(e.path),
@@ -990,8 +996,9 @@ export const group: CommandGroup = {
         { cmd: "toolbelt json-tree --file data.json --paths | grep price" },
       ],
       async run(ctx) {
-        const root = await parseJsonOrFail(await input(ctx));
+        const root = await parseExactJsonOrFail(await input(ctx));
         const t = await import("../../src/tools/data/json-tree/logic");
+        const { stringifyExact } = await import("../../src/tools/data/_exact");
         const { formatPath } = await import("../../src/tools/data/_shared");
         const stats = t.treeStats(root);
         const q = ctx.str("search");
@@ -1031,7 +1038,7 @@ export const group: CommandGroup = {
           };
           walk(root, []);
           return {
-            text: rows.map((r) => `${r.path} = ${JSON.stringify(r.value)}`).join("\n"),
+            text: rows.map((r) => `${r.path} = ${stringifyExact(r.value)}`).join("\n"),
             json: rows,
           };
         }

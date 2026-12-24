@@ -5,7 +5,7 @@ import { Button, Segmented, TextBox, Toggle } from "../../../app/ui";
 import { fmt, l, tr } from "../../../i18n";
 import { formatPath } from "../_shared";
 import { ParseNote } from "../_ui";
-import { parseJson } from "../json/logic";
+import { parseExactJson, parseTypedJson } from "../json/logic";
 import { inferSchema, isSchema, schemaErrorMessage as message, validate } from "./logic";
 
 type Mode = "generate" | "validate";
@@ -79,7 +79,9 @@ export default function JsonSchema() {
   const docText = useToolState("doc", "");
   const checkFormats = useToolState("checkFormats", true);
 
-  const parsedSample = useComputed(() => (sample.value.trim() ? parseJson(sample.value) : null));
+  const parsedSample = useComputed(() =>
+    sample.value.trim() ? parseTypedJson(sample.value) : null,
+  );
   const generated = useComputed(() => {
     const p = parsedSample.value;
     if (!p?.ok) return "";
@@ -90,9 +92,11 @@ export default function JsonSchema() {
     );
   });
   const parsedSchema = useComputed(() =>
-    schemaText.value.trim() ? parseJson(schemaText.value) : null,
+    schemaText.value.trim() ? parseExactJson(schemaText.value) : null,
   );
-  const parsedDoc = useComputed(() => (docText.value.trim() ? parseJson(docText.value) : null));
+  const parsedDoc = useComputed(() =>
+    docText.value.trim() ? parseExactJson(docText.value) : null,
+  );
   const result = useComputed(() => {
     const s = parsedSchema.value;
     const d = parsedDoc.value;

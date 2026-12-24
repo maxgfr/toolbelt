@@ -3,6 +3,7 @@
  * json-schema). Array items are merged: a key missing from some items becomes optional, mixed
  * items become a union. Identical object shapes can share one name.
  */
+import { ExactNumber } from "./_exact";
 import { isPlainObject } from "./_shared";
 
 export type Prim = "string" | "number" | "integer" | "boolean" | "null";
@@ -15,12 +16,24 @@ export interface Field {
 export type Shape =
   /** `format` is only set when `InferOptions.formats` detected one on every sample. */
   | { k: "string"; format?: string }
-  | { k: Exclude<Prim, "string"> }
+  | { k: Exclude<Prim, "string" | "integer"> }
+  | IntegerShape
   /** No information (the items of an empty array). */
   | { k: "unknown" }
   | { k: "array"; item: Shape }
   | { k: "object"; hint: string; fields: Map<string, Field> }
   | { k: "union"; options: Shape[] };
+
+/** The flags are only set when a sample calls for them. */
+export interface IntegerShape {
+  k: "integer";
+  /** One is below zero. */
+  negative?: boolean;
+  /** One does not fit a signed 64-bit integer. */
+  wide?: boolean;
+  /** One does not fit an unsigned one either. */
+  huge?: boolean;
+}
 
 export type ObjectShape = Extract<Shape, { k: "object" }>;
 
@@ -64,6 +77,22 @@ export function stringFormat(s: string): string | undefined {
   return undefined;
 }
 
+function integerShape(n: bigint): IntegerShape {
+  const s: IntegerShape = { k: "integer" };
+  if (n < 0n) s.negative = true;
+  if (BigInt.asIntN(64, n) !== n) {
+    s.wide = true;
+    if (BigInt.asUintN(64, n) !== n) s.huge = true;
+  }
+  return s;
+}
+
+/** The kind of integer that holds every sample: signed 64 bits if possible, else unsigned. */
+export function integerSize(s: IntegerShape): "int64" | "uint64" | "big" {
+  if (!s.wide) return "int64";
+  return s.huge || s.negative ? "big" : "uint64";
+}
+
 export function infer(value: unknown, hint: string, o: InferOptions = {}): Shape {
   if (value === null) return { k: "null" };
   if (typeof value === "string") {
@@ -71,7 +100,11 @@ export function infer(value: unknown, hint: string, o: InferOptions = {}): Shape
     return format ? { k: "string", format } : { k: "string" };
   }
   if (typeof value === "number")
-    return { k: o.ints && Number.isSafeInteger(value) ? "integer" : "number" };
+    return o.ints && Number.isSafeInteger(value) ? integerShape(BigInt(value)) : { k: "number" };
+  if (value instanceof ExactNumber)
+    return o.ints && /^-?\d+$/.test(value.text)
+      ? integerShape(BigInt(value.text))
+      : { k: "number" };
   if (typeof value === "boolean") return { k: "boolean" };
   if (Array.isArray(value)) {
     const h = singular(hint);
@@ -122,6 +155,7 @@ export function merge(a: Shape, b: Shape): Shape {
     else if (prev.k === "array" && s.k === "array")
       out[i] = { k: "array", item: merge(prev.item, s.item) };
     else if (prev.k !== s.k) out[i] = { k: "number" };
+    else if (prev.k === "integer" && s.k === "integer") out[i] = { ...prev, ...s };
     else if (prev.k === "string" && s.k === "string" && prev.format !== s.format)
       out[i] = { k: "string" };
   }
@@ -137,6 +171,7 @@ export interface Named {
 
 /** A structural signature, so identical object shapes get one name. */
 function signature(s: Shape, memo: WeakMap<object, string>): string {
+  if (s.k === "integer") return integerSize(s);
   if (s.k !== "object" && s.k !== "array" && s.k !== "union") return s.k;
   const cached = memo.get(s);
   if (cached) return cached;

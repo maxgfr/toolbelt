@@ -1,4 +1,5 @@
 import { describe, expect, it } from "bun:test";
+import { withLargeIntegers } from "../_exact";
 import { infer, merge } from "../_infer";
 import { type CodeOptions, camel, type Lang, pascalId, snake, toCode, words } from "./logic";
 
@@ -151,5 +152,55 @@ describe("json-to-code: languages", () => {
     const go = gen({ a_b: 1, "a-b": 2 }, "go");
     expect(go).toContain("AB ");
     expect(go).toContain("AB2 ");
+  });
+});
+
+describe("json-to-code: large integers", () => {
+  const code = (text: string, lang: Lang) => gen(withLargeIntegers(text, JSON.parse(text)), lang);
+
+  it("gives a 64-bit id the integer type of the language", () => {
+    const id = '{"id":9007199254740993}';
+    expect(code(id, "go")).toContain("ID int64 ");
+    expect(code(id, "rust")).toContain("id: i64,");
+    expect(code(id, "kotlin")).toContain("id: Long,");
+    expect(code(id, "java")).toContain("long id");
+    expect(code(id, "csharp")).toContain("long Id");
+    expect(code(id, "python")).toContain("id: int");
+    expect(code(id, "swift")).toContain("id: Int");
+    expect(code(id, "dart")).toContain("json['id'] as int,");
+    // Ids that a JavaScript number happens to hold are ids too.
+    expect(code("[9007199254740993,9007199254740992,1]", "go")).toContain("type Root []int64");
+    expect(code("[9223372036854775807,-9223372036854775808]", "go")).toContain("[]int64");
+  });
+
+  it("gives one past the signed 64 bits a type that still holds it", () => {
+    const id = '{"id":12345678901234567890}';
+    expect(code(id, "go")).toContain("ID uint64 ");
+    expect(code(id, "rust")).toContain("id: u64,");
+    expect(code(id, "kotlin")).toContain("id: ULong,");
+    expect(code(id, "java")).toBe(
+      "import java.math.BigInteger;\n\npublic record Root(\n    BigInteger id\n) {}\n",
+    );
+    expect(code(id, "csharp")).toContain("ulong Id");
+    expect(code(id, "python")).toContain("id: int");
+    expect(code(id, "swift")).toContain("id: UInt64");
+    // Dart decodes such a number to a double.
+    expect(code(id, "dart")).toContain("(json['id'] as num).toDouble()");
+    expect(code("[1,12345678901234567890]", "go")).toContain("[]uint64");
+  });
+
+  it("falls back to the floating type when no integer type fits", () => {
+    expect(code("[-1,12345678901234567890]", "go")).toContain("[]float64");
+    expect(code("123456789012345678901234567890", "rust")).toContain("= f64;");
+    expect(code("123456789012345678901234567890", "python")).toContain("Root = int");
+    expect(code("[12345678901234567890,1.5]", "go")).toContain("[]float64");
+    // Written with an exponent: the integer types cannot read it.
+    expect(code("1e17", "go")).toContain("float64");
+  });
+
+  it("does not share a type between objects whose integers need different ones", () => {
+    const go = code('{"a":{"id":1},"b":{"id":12345678901234567890}}', "go");
+    expect(go).toContain("type A struct {\n\tID int64 ");
+    expect(go).toContain("type B struct {\n\tID uint64 ");
   });
 });

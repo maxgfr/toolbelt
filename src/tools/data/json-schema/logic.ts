@@ -6,6 +6,7 @@
  * same document); unknown keywords are ignored, like the spec asks.
  */
 import { type L10n, l, tr } from "../../../i18n";
+import { compareNumbers, decimal, ExactNumber, isNumeric, stringifyExact } from "../_exact";
 import { infer, type Shape, stringFormat } from "../_infer";
 import { isPlainObject, type Path } from "../_shared";
 
@@ -118,12 +119,15 @@ export function jsonType(v: unknown): string {
   if (v === null) return "null";
   if (Array.isArray(v)) return "array";
   if (typeof v === "number") return Number.isInteger(v) ? "integer" : "number";
+  // Digits after the decimal point leave a negative power of ten.
+  if (v instanceof ExactNumber) return decimal(v.text).includes("e-") ? "number" : "integer";
   return typeof v;
 }
 
 /** Deep equality of JSON values (key order does not matter). */
 export function jsonEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
+  if (isNumeric(a) && isNumeric(b)) return compareNumbers(a, b) === 0;
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((x, i) => jsonEqual(x, b[i]));
   if (isPlainObject(a) && isPlainObject(b)) {
@@ -165,8 +169,15 @@ export interface ValidateOptions {
   max?: number;
 }
 
-const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-const str = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v));
+const num = isNumeric;
+const str = (v: unknown) => (typeof v === "string" ? v : stringifyExact(v));
+
+function isMultiple(v: number | ExactNumber, of: number | ExactNumber): boolean {
+  const [a, b] = [String(v), String(of)];
+  if (/^-?\d+$/.test(a) && /^\d+$/.test(b)) return BigInt(a) % BigInt(b) === 0n;
+  const r = Number(a) / Number(b);
+  return !(Math.abs(r - Math.round(r)) > 1e-9);
+}
 
 /** Every way `doc` breaks `schema`, with the path of the value concerned. Empty when valid. */
 export function validate(doc: unknown, schema: unknown, o: ValidateOptions = {}): SchemaError[] {
@@ -225,27 +236,27 @@ export function validate(doc: unknown, schema: unknown, o: ValidateOptions = {})
       }
     }
     if (Array.isArray(s.enum) && !s.enum.some((x) => jsonEqual(x, v)))
-      err("enum", s.enum.map((x) => JSON.stringify(x)).join(", "), JSON.stringify(v));
+      err("enum", s.enum.map((x) => stringifyExact(x)).join(", "), stringifyExact(v));
     if ("const" in s && !jsonEqual(s.const, v))
-      err("const", JSON.stringify(s.const), JSON.stringify(v));
+      err("const", stringifyExact(s.const), stringifyExact(v));
 
-    if (typeof v === "number") {
-      if (num(s.minimum) && v < s.minimum) err("minimum", s.minimum, v);
-      if (num(s.maximum) && v > s.maximum) err("maximum", s.maximum, v);
-      if (num(s.exclusiveMinimum) && v <= s.exclusiveMinimum)
+    if (num(v)) {
+      if (num(s.minimum) && compareNumbers(v, s.minimum) < 0) err("minimum", s.minimum, v);
+      if (num(s.maximum) && compareNumbers(v, s.maximum) > 0) err("maximum", s.maximum, v);
+      if (num(s.exclusiveMinimum) && compareNumbers(v, s.exclusiveMinimum) <= 0)
         err("exclusiveMinimum", s.exclusiveMinimum, v);
-      if (num(s.exclusiveMaximum) && v >= s.exclusiveMaximum)
+      if (num(s.exclusiveMaximum) && compareNumbers(v, s.exclusiveMaximum) >= 0)
         err("exclusiveMaximum", s.exclusiveMaximum, v);
-      if (num(s.multipleOf) && s.multipleOf > 0) {
-        const r = v / s.multipleOf;
-        if (Math.abs(r - Math.round(r)) > 1e-9) err("multipleOf", s.multipleOf, v);
-      }
+      if (num(s.multipleOf) && compareNumbers(s.multipleOf, 0) > 0 && !isMultiple(v, s.multipleOf))
+        err("multipleOf", s.multipleOf, v);
     }
 
     if (typeof v === "string") {
       const len = [...v].length;
-      if (num(s.minLength) && len < s.minLength) err("minLength", s.minLength, len);
-      if (num(s.maxLength) && len > s.maxLength) err("maxLength", s.maxLength, len);
+      if (num(s.minLength) && compareNumbers(len, s.minLength) < 0)
+        err("minLength", s.minLength, len);
+      if (num(s.maxLength) && compareNumbers(len, s.maxLength) > 0)
+        err("maxLength", s.maxLength, len);
       if (typeof s.pattern === "string") {
         const re = regex(s.pattern);
         if (!re) err("badPattern", s.pattern);
@@ -258,8 +269,10 @@ export function validate(doc: unknown, schema: unknown, o: ValidateOptions = {})
     }
 
     if (Array.isArray(v)) {
-      if (num(s.minItems) && v.length < s.minItems) err("minItems", s.minItems, v.length);
-      if (num(s.maxItems) && v.length > s.maxItems) err("maxItems", s.maxItems, v.length);
+      if (num(s.minItems) && compareNumbers(v.length, s.minItems) < 0)
+        err("minItems", s.minItems, v.length);
+      if (num(s.maxItems) && compareNumbers(v.length, s.maxItems) > 0)
+        err("maxItems", s.maxItems, v.length);
       if (s.uniqueItems === true) {
         outer: for (let i = 0; i < v.length; i++)
           for (let j = 0; j < i; j++)
@@ -277,9 +290,9 @@ export function validate(doc: unknown, schema: unknown, o: ValidateOptions = {})
 
     if (isPlainObject(v)) {
       const keys = Object.keys(v);
-      if (num(s.minProperties) && keys.length < s.minProperties)
+      if (num(s.minProperties) && compareNumbers(keys.length, s.minProperties) < 0)
         err("minProperties", s.minProperties, keys.length);
-      if (num(s.maxProperties) && keys.length > s.maxProperties)
+      if (num(s.maxProperties) && compareNumbers(keys.length, s.maxProperties) > 0)
         err("maxProperties", s.maxProperties, keys.length);
       if (Array.isArray(s.required))
         for (const k of s.required)

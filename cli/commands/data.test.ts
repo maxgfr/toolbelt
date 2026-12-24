@@ -313,3 +313,44 @@ describe("numbers that a JavaScript number cannot hold", () => {
     expect(await out("markdown-table", '[{"id":9007199254740993}]')).toContain("9007199254740993");
   });
 });
+
+describe("numbers a JavaScript number cannot hold, when JSON is explored or described", () => {
+  const doc = '{"ids":[9007199254740992,9007199254740993,12345678901234567890]}';
+
+  it("jsonpath finds and prints them as they were typed", async () => {
+    expect(await ok(["jsonpath", "$.ids[1:]", doc])).toBe(
+      "[\n  9007199254740993,\n  12345678901234567890\n]\n",
+    );
+    expect(await ok(["jsonpath", "$.ids[?(@ == 9007199254740993)]", doc, "--paths"])).toBe(
+      "$.ids[1]\n",
+    );
+    expect(await ok(["jsonpath", "$.ids[?(@ > 9007199254740992)]", doc, "--paths"])).toBe(
+      "$.ids[1]\n$.ids[2]\n",
+    );
+    expect(await ok(["jsonpath", "$.ids[2]", doc, "--json"])).toContain(
+      '"value": 12345678901234567890',
+    );
+  });
+
+  it("json-tree shows and searches them as they were typed", async () => {
+    expect(await ok(["json-tree", doc])).toContain("[2] 12345678901234567890");
+    expect(await ok(["json-tree", doc, "--paths"])).toContain("$.ids[1] = 9007199254740993");
+    expect(await ok(["json-tree", doc, "--search", "740993"])).toBe("$.ids[1]  9007199254740993\n");
+  });
+
+  it("json-schema calls them integers, and checks their digits", async () => {
+    expect(await ok(["json-schema", doc])).toContain('"type": "integer"');
+    const validate = ["json-schema", "--validate", "--doc", "9007199254740993", "--schema"];
+    expect((await run([...validate, '{"const":9007199254740992}'])).stdout).toContain(
+      "Must be 9007199254740992, got 9007199254740993.",
+    );
+    expect(await ok([...validate, '{"type":"integer","const":9007199254740993}'])).toContain(
+      "Valid",
+    );
+  });
+
+  it("json-to-code gives a 64-bit id an integer type", async () => {
+    expect(await ok(["json-to-code", '{"id":9007199254740993}'])).toContain("ID int64 ");
+    expect(await ok(["json-to-code", '{"id":12345678901234567890}'])).toContain("ID uint64 ");
+  });
+});

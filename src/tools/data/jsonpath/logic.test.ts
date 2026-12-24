@@ -1,5 +1,7 @@
 import { describe, expect, it } from "bun:test";
+import { stringifyExact } from "../_exact";
 import { formatPath } from "../_shared";
+import { parseExactJson } from "../json/logic";
 import { query, SAMPLE } from "./logic";
 
 function values(q: string, doc: unknown = SAMPLE): unknown[] {
@@ -83,5 +85,25 @@ describe("jsonpath", () => {
     expect(query(SAMPLE, "$.store x").ok).toBe(false);
     expect(query(SAMPLE, "$[?(@.a + 1)]").ok).toBe(false);
     expect(query(SAMPLE, "$.").ok).toBe(false);
+  });
+
+  it("keeps and compares numbers a JavaScript number cannot hold", () => {
+    const p = parseExactJson("[9007199254740992, 9007199254740993, -9007199254740993, 1e400, 1.5]");
+    const doc = p.ok ? p.value : null;
+    const at = (q: string) => paths(q, doc).join(" ");
+    expect(stringifyExact(values("$[1,3]", doc))).toBe("[9007199254740993,1e400]");
+    expect(at("$[?(@ == 9007199254740993)]")).toBe("$[1]");
+    expect(at("$[?(@ != 9007199254740993.0)]")).toBe("$[0] $[2] $[3] $[4]");
+    expect(at("$[?(@ > 9007199254740992)]")).toBe("$[1] $[3]");
+    expect(at("$[?(@ <= 9007199254740992)]")).toBe("$[0] $[2] $[4]");
+    expect(at("$[?(@ < -9007199254740992)]")).toBe("$[2]");
+    expect(at("$[?(@ >= $[1])]")).toBe("$[1] $[3]");
+    expect(at("$[?(@ > '1')]")).toBe("");
+    const small = parseExactJson("[0.12345678901234567891, 0.5, -0.12345678901234567891]");
+    expect(paths("$[?(@ < 0.2)]", small.ok && small.value)).toEqual(["$[0]", "$[2]"]);
+    expect(paths("$[?(@ > 0.1234567890123456789)]", small.ok && small.value)).toEqual([
+      "$[0]",
+      "$[1]",
+    ]);
   });
 });

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "bun:test";
+import { withLargeIntegers } from "../_exact";
+import { parseExactJson } from "../json/logic";
 import { DRAFT, inferSchema, jsonEqual, schemaErrorMessage, validate } from "./logic";
 
 const opts = { formats: true, strict: false };
@@ -224,5 +226,54 @@ describe("schemaErrorMessage", () => {
     expect(e && schemaErrorMessage(e)).toBe("Expected integer, got string.");
     const [r] = validate({}, { required: ["id"] });
     expect(r && schemaErrorMessage(r)).toBe("Missing required key “id”.");
+  });
+});
+
+describe("numbers a JavaScript number cannot hold", () => {
+  const read = (text: string) => {
+    const p = parseExactJson(text);
+    return p.ok ? p.value : undefined;
+  };
+  const codes = (doc: string, schema: string) =>
+    validate(read(doc), read(schema)).map((e) => e.code);
+
+  it("infers an integer, however many digits it has", () => {
+    const type = (text: string) =>
+      inferSchema(withLargeIntegers(text, JSON.parse(text)), { formats: false, strict: false })
+        .type;
+    expect(type("9007199254740993")).toBe("integer");
+    // Rounded by nothing, but past the safe integers.
+    expect(type("9007199254740992")).toBe("integer");
+    expect(type("-123456789012345678901234567890")).toBe("integer");
+    expect(type("0.12345678901234567891")).toBe("number");
+    expect(type("1e400")).toBe("number");
+  });
+
+  it("validates their digits", () => {
+    expect(codes("9007199254740993", '{"type":"integer"}')).toEqual([]);
+    expect(codes("1.00000000000000000001", '{"type":"integer"}')).toEqual(["type"]);
+    expect(codes("9007199254740993", '{"const":9007199254740992}')).toEqual(["const"]);
+    expect(codes("9007199254740993", '{"enum":[1,9007199254740993.0]}')).toEqual([]);
+    expect(codes("[9007199254740992,9007199254740993]", '{"uniqueItems":true}')).toEqual([]);
+    expect(codes("[9007199254740993,9007199254740993]", '{"uniqueItems":true}')).toEqual([
+      "uniqueItems",
+    ]);
+    expect(codes("9223372036854775808", '{"maximum":9223372036854775807}')).toEqual(["maximum"]);
+    expect(codes("9223372036854775807", '{"maximum":9223372036854775807}')).toEqual([]);
+    expect(codes("9223372036854775807", '{"exclusiveMaximum":9223372036854775807}')).toEqual([
+      "exclusiveMaximum",
+    ]);
+    expect(codes("-9223372036854775809", '{"minimum":-9223372036854775808}')).toEqual(["minimum"]);
+    expect(codes("9007199254740993", '{"exclusiveMinimum":9007199254740992}')).toEqual([]);
+    expect(codes("9007199254740993", '{"multipleOf":2}')).toEqual(["multipleOf"]);
+    expect(codes("9007199254740993", '{"multipleOf":3}')).toEqual([]);
+    expect(codes('"abc"', '{"minLength":12345678901234567890}')).toEqual(["minLength"]);
+  });
+
+  it("names them in its messages as they were typed", () => {
+    const [e] = validate(read("9223372036854775808"), read('{"maximum":9223372036854775807}'));
+    expect(e && schemaErrorMessage(e)).toBe(
+      "9223372036854775808 is more than the maximum 9223372036854775807.",
+    );
   });
 });
