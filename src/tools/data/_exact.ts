@@ -85,6 +85,11 @@ export function withLargeIntegers(text: string, value: unknown): unknown {
   return keepNumbers(text, value, isLargeInteger);
 }
 
+/** With an ExactNumber for each number that was rounded, and for each large integer. */
+export function withWholeNumbers(text: string, value: unknown): unknown {
+  return keepNumbers(text, value, (n) => !isExact(n) || isLargeInteger(n));
+}
+
 function keepNumbers(text: string, value: unknown, keep: (n: string) => boolean): unknown {
   const kept: string[] = [];
   let mark = "";

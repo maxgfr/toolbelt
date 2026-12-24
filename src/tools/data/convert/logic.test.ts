@@ -46,6 +46,10 @@ describe("convert", () => {
     expect(convert(`a: [-${id}, 0x10]`, "yaml", "toml")).toBe(`a = [ -${id}, 16 ]`);
     expect(convert(`id = ${id}\nn = 1`, "toml", "json")).toBe(`{ "id": ${id}, "n": 1 }`);
     expect(convert(`[[t]]\nid = ${id}`, "toml", "yaml")).toBe(`t: - id: ${id}`);
+    // Rounded by JavaScript, although it prints the same digits.
+    const even = "1000000000000000100";
+    expect(convert(`{"id":${even}}`, "json", "toml")).toBe(`id = ${even}`);
+    expect(convert(`{"id":${even}}`, "json", "json")).toBe(`{ "id": ${even} }`);
     // Past 64 bits, TOML only has floats.
     expect(convert('{"id":12345678901234567890}', "json", "yaml")).toBe("id: 12345678901234567890");
     expect(convert('{"id":12345678901234567890}', "json", "toml")).toBe(

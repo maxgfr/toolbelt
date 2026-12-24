@@ -5,9 +5,9 @@
  */
 import { parse as parseToml, stringify as stringifyToml, TomlError } from "smol-toml";
 import { parseAllDocuments, stringify as stringifyYaml } from "yaml";
-import { ExactNumber, stringifyExact } from "../_exact";
+import { ExactNumber, stringifyExact, withWholeNumbers } from "../_exact";
 import { isPlainObject, type Located, plain, setKey } from "../_shared";
-import { parseExactJson, parseJson } from "../json/logic";
+import { parseJson } from "../json/logic";
 
 export type Format = "json" | "yaml" | "toml";
 export type Indent = "2" | "4";
@@ -57,8 +57,8 @@ function firstLine(msg: string): string {
 
 export function parseAs(text: string, format: Format): Parsed {
   if (format === "json") {
-    const r = parseExactJson(text);
-    return r.ok ? { ok: true, value: r.value, format } : r;
+    const r = parseJson(text);
+    return r.ok ? { ok: true, value: withWholeNumbers(text, r.value), format } : r;
   }
   if (format === "toml") {
     try {
