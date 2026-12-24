@@ -82,7 +82,7 @@ export default function Timestamp() {
   const parsed = useComputed(() => parseInput(input.value, unit.value, zoneOk.value));
   const p = parsed.value;
   const z = zoneOk.value;
-  const b = p.ok ? attempt(() => breakdown(p.ms, z, p.kind === "number" ? p.subMs : 0)) : null;
+  const b = p.ok ? attempt(() => breakdown(p.ms, z, p.subMs)) : null;
   const loc = locale();
   const human = (ms: number, timeZone?: string) =>
     attempt(() =>

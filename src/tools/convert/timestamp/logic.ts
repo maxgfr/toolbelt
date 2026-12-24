@@ -22,7 +22,7 @@ export type Parsed =
       unit: Unit /** Sub-millisecond rest, in ns. */;
       subMs: number;
     }
-  | { ok: true; ms: number; kind: "date"; format: string }
+  | { ok: true; ms: number; kind: "date"; format: string; subMs: number }
   | { ok: false; error: "empty" | "invalid" | "range" };
 
 /** JavaScript dates stop at ±8.64e15 ms (about ±275,000 years). */
@@ -138,7 +138,8 @@ export function parseInput(input: string, unit: UnitChoice, zone: string): Parse
       zone,
     );
     if (ms === null) return { ok: false, error: "invalid" };
-    return { ok: true, ms, kind: "date", format: "ISO 8601" };
+    const subMs = Number((iso[7] ?? "").padEnd(9, "0").slice(3));
+    return { ok: true, ms, kind: "date", format: "ISO 8601", subMs };
   }
 
   // RFC 2822: "Wed, 31 Jan 2024 12:00:00 +0000".
@@ -164,13 +165,13 @@ export function parseInput(input: string, unit: UnitChoice, zone: string): Parse
       zone,
     );
     if (ms === null) return { ok: false, error: "invalid" };
-    return { ok: true, ms, kind: "date", format: "RFC 2822" };
+    return { ok: true, ms, kind: "date", format: "RFC 2822", subMs: 0 };
   }
 
   // Anything else the engine understands, as long as it says its offset.
   if (/(Z|GMT|UTC|[+-]\d{2}:?\d{2})\b/i.test(s)) {
     const ms = Date.parse(s);
-    if (!Number.isNaN(ms)) return { ok: true, ms, kind: "date", format: "Date.parse" };
+    if (!Number.isNaN(ms)) return { ok: true, ms, kind: "date", format: "Date.parse", subMs: 0 };
   }
   return { ok: false, error: "invalid" };
 }

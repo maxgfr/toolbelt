@@ -46,6 +46,17 @@ describe("timestamp parsing", () => {
     expect(read("-0.0005", "s")).toEqual([-1, 500000]);
   });
 
+  it("reads the fraction of an ISO date down to the nanosecond", () => {
+    const nanos = (s: string) => {
+      const p = parseInput(s, "auto", UTC);
+      return p.ok && breakdown(p.ms, UTC, p.subMs).nanos;
+    };
+    expect(nanos("1970-01-01T00:00:01.123456789Z")).toBe("1123456789");
+    expect(nanos("1970-01-01T01:00:01.1234+01:00")).toBe("1123400000");
+    expect(nanos("1969-12-31T23:59:59.999999999Z")).toBe("-1");
+    expect(nanos("Thu, 01 Jan 1970 00:00:01 +0000")).toBe("1000000000");
+  });
+
   it("reads ISO dates, with or without an offset", () => {
     const z = parseInput("2024-01-31T12:00:00Z", "auto", "Europe/Paris");
     expect(z.ok && z.ms).toBe(Date.UTC(2024, 0, 31, 12));

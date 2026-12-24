@@ -61,14 +61,14 @@ async function timestamp(ctx: Ctx) {
   const now = ctx.now.getTime();
   const p = input
     ? parseInput(input, ctx.str("unit", "auto") as "auto", zone)
-    : ({ ok: true, ms: now, kind: "date", format: "now" } as const);
+    : ({ ok: true, ms: now, kind: "date", format: "now", subMs: 0 } as const);
   if (!p.ok) {
     if (p.error === "range") throw new CliError("this timestamp is out of the range of dates");
     throw new CliError(
       `cannot read "${input}": give a Unix timestamp (s, ms, µs or ns) or a date (ISO 8601, RFC 2822)`,
     );
   }
-  const b = breakdown(p.ms, zone, p.kind === "number" ? p.subMs : 0);
+  const b = breakdown(p.ms, zone, p.subMs);
   const read =
     p.kind === "number"
       ? `timestamp in ${{ s: "seconds", ms: "milliseconds", us: "microseconds", ns: "nanoseconds" }[p.unit]}`
