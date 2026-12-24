@@ -216,6 +216,18 @@ export function findCountry(id: string): Country {
   return COUNTRIES.find((c) => c.id === id) ?? (COUNTRIES[0] as Country);
 }
 
+/** The country of the list a browser language points to: "fr-CH" is Switzerland, "it" Italy. */
+export function countryOf(language: string): string | null {
+  let region: string | undefined;
+  try {
+    region = new Intl.Locale(language).maximize().region?.toLowerCase();
+  } catch {
+    return null;
+  }
+  const id = region === "gb" ? "uk" : region;
+  return COUNTRIES.find((c) => c.id === id)?.id ?? null;
+}
+
 /** The currency invoices are written in there; the other countries of the list use the euro. */
 const OWN_CURRENCY: Record<string, string> = { ch: "CHF", uk: "GBP", ca: "CAD", ma: "MAD" };
 

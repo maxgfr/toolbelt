@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import {
   COUNTRIES,
+  countryOf,
   currencyOf,
   findCountry,
   fromGross,
@@ -85,5 +86,18 @@ describe("VAT", () => {
     expect(currencyOf("fr")).toBe("EUR");
     // The ids above are ids of the list, not names that fall back to the euro.
     for (const id of ["uk", "ch", "ca", "ma", "fr"]) expect(findCountry(id).id).toBe(id);
+  });
+
+  it("starts from the country of the browser's language", () => {
+    const of = (l: string) => countryOf(l);
+    expect(["fr-FR", "fr", "fr-CH", "en-GB", "de-AT", "it"].map(of)).toEqual([
+      "fr",
+      "fr",
+      "ch",
+      "uk",
+      "at",
+      "it",
+    ]);
+    expect(["en-US", "ja", "", "not a tag"].map(of)).toEqual([null, null, null, null]);
   });
 });

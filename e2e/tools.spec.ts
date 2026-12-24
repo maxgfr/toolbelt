@@ -196,8 +196,8 @@ test("a VAT link says the country and the currency its reader would not have by 
   });
   const theirs = await french.newPage();
   await theirs.goto(new URL("#/vat", baseURL).href);
-  await expect(theirs.getByRole("combobox", { name: "Pays", exact: true })).toHaveValue("fr");
-  await theirs.getByRole("button", { name: "Copier un lien avec cette saisie" }).click();
+  await expect(theirs.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("fr");
+  await theirs.getByRole("button", { name: "Copy a link with this input" }).click();
   await expect(theirs.locator(".toast-success")).toBeVisible();
   const url = await theirs.evaluate(() => navigator.clipboard.readText());
   await french.close();

@@ -17,6 +17,7 @@ import {
 } from "../_ui";
 import {
   COUNTRIES,
+  countryOf,
   currencyOf,
   findCountry,
   fromGross,
@@ -99,7 +100,7 @@ type Row = {
 const num = (s: string) => parseNumber(s);
 
 export default function Vat() {
-  const here = () => pick({ en: "uk", fr: "fr", de: "de" });
+  const here = () => countryOf(navigator.language) ?? pick({ en: "uk", fr: "fr", de: "de" });
   const countrySig = useToolState("country", "", { link: here });
   const rate = useToolState("rate", "auto");
   const amount = useToolState("amount", "100");
