@@ -222,6 +222,24 @@ test("the language list translates the page, and the choice stays", async ({ pag
   await expect(page.locator(".tool-head h1")).toHaveText(counter?.title.fr ?? "");
 });
 
+test("the French page opens the app in French for that visit, and a language picked there wins", async ({
+  page,
+}) => {
+  const html = page.locator("html");
+  await page.goto("./about/fr/index.html");
+  await page.getByRole("link", { name: "Ouvrir toolbelt" }).click();
+  await expect(html).toHaveAttribute("lang", "fr");
+  expect(await page.evaluate(() => localStorage.getItem("toolbelt:lang"))).toBeNull();
+  await page.goto("./?lang=fr&kept=1");
+  await expect(html).toHaveAttribute("lang", "fr");
+  await page.locator(".lang-select select").selectOption("en");
+  await expect(page).toHaveURL(/\?kept=1/);
+  await page.reload();
+  await expect(html).toHaveAttribute("lang", "en");
+  await page.goto("./?lang=xx");
+  await expect(html).toHaveAttribute("lang", "en");
+});
+
 for (const [browser, picked] of [
   ["de-DE", "de"],
   ["fr-CA", "fr"],
