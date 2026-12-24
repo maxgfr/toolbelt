@@ -185,6 +185,28 @@ test("a share link carries the input", async ({ page, context, baseURL }) => {
   await expect(other).toHaveURL(/#\/json$/);
 });
 
+test("a VAT link says the country and the currency its reader would not have by default", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const french = await browser.newContext({
+    locale: "fr-FR",
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const theirs = await french.newPage();
+  await theirs.goto(new URL("#/vat", baseURL).href);
+  await expect(theirs.getByRole("combobox", { name: "Pays", exact: true })).toHaveValue("fr");
+  await theirs.getByRole("button", { name: "Copier un lien avec cette saisie" }).click();
+  await expect(theirs.locator(".toast-success")).toBeVisible();
+  const url = await theirs.evaluate(() => navigator.clipboard.readText());
+  await french.close();
+
+  await page.goto(url);
+  await expect(page.getByRole("combobox", { name: "Country", exact: true })).toHaveValue("fr");
+  await expect(page.getByRole("combobox", { name: "Currency", exact: true })).toHaveValue("EUR");
+});
+
 test("the language list translates the page, and the choice stays", async ({ page }) => {
   const counter = TOOLS.find((t) => t.id === "counter");
   await page.goto("./#/counter");

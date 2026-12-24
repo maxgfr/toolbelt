@@ -18,6 +18,8 @@ interface Entry {
   sig: Signal<Json>;
   initial: Json;
   share: boolean;
+  /** See `StateOptions.link`. */
+  link?: (() => Json) | undefined;
   /** Stores the value now (absent when the value is not persisted). */
   write?: (() => void) | undefined;
 }
@@ -145,6 +147,11 @@ export interface StateOptions {
   persist?: boolean;
   /** Include in share links (default true). */
   share?: boolean;
+  /**
+   * What a share link says while the value is the default one. For a default that stands for
+   * something the reader's own language would change: left out, they would see another result.
+   */
+  link?: () => Json;
 }
 
 export function useToolState(key: string, initial: string, opts?: StateOptions): Signal<string>;
@@ -161,7 +168,7 @@ export function useToolState<T extends Json>(
   opts: StateOptions = {},
 ): Signal<T> {
   const tool = current;
-  return useMemo(() => {
+  const state = useMemo(() => {
     const persist = opts.persist ?? true;
     const share = opts.share ?? true;
     const stored = persist ? readStored(tool, key) : undefined;
@@ -220,13 +227,20 @@ export function useToolState<T extends Json>(
     live.set(key, { sig, initial, share, write });
     return sig as Signal<T>;
   }, []);
+  // At every render: what the default stands for may depend on the tool's other values.
+  const entry = live.get(key);
+  if (entry) entry.link = opts.link;
+  return state;
 }
 
-/** The shareable part of the open tool's state (only values that differ from the defaults). */
+/** The shareable part of the open tool's state: what the defaults of any reader would not say. */
 export function snapshot(): Record<string, Json> {
   const out: Record<string, Json> = {};
-  for (const [k, e] of live)
-    if (e.share && JSON.stringify(e.sig.value) !== JSON.stringify(e.initial)) out[k] = e.sig.value;
+  for (const [k, e] of live) {
+    if (!e.share) continue;
+    if (JSON.stringify(e.sig.value) !== JSON.stringify(e.initial)) out[k] = e.sig.value;
+    else if (e.link) out[k] = e.link();
+  }
   return out;
 }
 

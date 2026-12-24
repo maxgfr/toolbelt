@@ -53,8 +53,9 @@ export const CURRENCIES = [
  * country of a VAT rate), else EUR in French and German, USD in English.
  */
 export function useCurrency(suggested?: string) {
-  const sig = useToolState("currency", "");
-  const code = sig.value || suggested || pick({ en: "USD", fr: "EUR", de: "EUR" });
+  const fallback = () => suggested || pick({ en: "USD", fr: "EUR", de: "EUR" });
+  const sig = useToolState("currency", "", { link: fallback });
+  const code = sig.value || fallback();
   return { sig, code };
 }
 

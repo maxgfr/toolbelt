@@ -99,7 +99,8 @@ type Row = {
 const num = (s: string) => parseNumber(s);
 
 export default function Vat() {
-  const countrySig = useToolState("country", "");
+  const here = () => pick({ en: "uk", fr: "fr", de: "de" });
+  const countrySig = useToolState("country", "", { link: here });
   const rate = useToolState("rate", "auto");
   const amount = useToolState("amount", "100");
   const kind = useToolState<Kind>("kind", "net");
@@ -111,7 +112,7 @@ export default function Vat() {
     { label: "", qty: "2", price: typed("12.5"), rate: "" },
   ]);
 
-  const country = findCountry(countrySig.value || pick({ en: "uk", fr: "fr", de: "de" }));
+  const country = findCountry(countrySig.value || here());
   const cur = useCurrency(currencyOf(country.id));
   const std = country.rates[0]?.rate ?? 20;
   const rateText = rate.value === "auto" ? String(std) : rate.value;
