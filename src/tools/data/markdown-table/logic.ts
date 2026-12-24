@@ -4,7 +4,7 @@
  */
 
 import { type Located, setKey } from "../_shared";
-import { jsonToTable, parseCsv, tableToCsv } from "../csv/logic";
+import { jsonToTable, parseCsv, tableToCsv, uniqueNames } from "../csv/logic";
 import { parseExactJson } from "../json/logic";
 
 export type Align = "none" | "left" | "center" | "right";
@@ -151,9 +151,10 @@ export type Export = "csv" | "tsv" | "json";
 /** A grid as CSV, TSV or a JSON array of objects keyed by the header. */
 export function exportGrid(grid: Grid, as: Export): string {
   if (as !== "json") return tableToCsv(grid.header, grid.rows, as === "csv" ? "," : "\t", true);
+  const names = uniqueNames(grid.header);
   const items = grid.rows.map((r) => {
     const o: Record<string, string> = {};
-    grid.header.forEach((h, i) => {
+    names.forEach((h, i) => {
       setKey(o, h, r[i] ?? "");
     });
     return o;

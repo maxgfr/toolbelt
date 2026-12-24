@@ -100,6 +100,12 @@ describe("markdown-table", () => {
     );
   });
 
+  it("keeps two columns of the same name in JSON", () => {
+    const t = parseMarkdownTable("| id | id |\n| --- | --- |\n| a | b |");
+    expect(t.ok && JSON.parse(exportGrid(t.grid, "json"))).toEqual([{ id: "a", id_2: "b" }]);
+    expect(t.ok && exportGrid(t.grid, "csv")).toBe("id,id\na,b");
+  });
+
   it("keeps a 64-bit id of the JSON as it was typed", () => {
     const r = readTabular('[{"id":9007199254740993}]');
     expect(r.ok && r.grid.rows).toEqual([["9007199254740993"]]);
