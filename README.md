@@ -8,6 +8,8 @@ text you have read aloud, when you pick a voice marked "online", which your brow
 service behind that voice (the tool warns you). It opens in English;
 French and German are in the header list, and the choice is kept.
 
+[![Demo: a restaurant bill is split, a Wi-Fi QR code is made and a cron schedule is read in plain words, each tool found by search](docs/demo.webp)](https://toolbelt.maxgfr.fr/)
+
 **→ [toolbelt.maxgfr.fr](https://toolbelt.maxgfr.fr/)**
 
 ## Tools
