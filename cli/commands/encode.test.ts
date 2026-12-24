@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createHmac } from "node:crypto";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { tb } from "../test-utils";
@@ -44,6 +44,14 @@ describe("base64", () => {
     const r = await tb(["base64", "-d", "iVBORw0KGgo="]);
     expect(r.bytes?.[0]).toBe(0x89);
     expect((await json(["base64", "-d", "iVBORw0KGgo="])).mime).toBe("image/png");
+  });
+  it("writes the very bytes of a decoded text with --out", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "toolbelt-"));
+    for (const text of ["Hi", "\uFEFFHi", "Hi\r\n"]) {
+      const b64 = Buffer.from(text).toString("base64");
+      await tb(["base64", "-d", b64, "--out", "out.txt"], { cwd: dir });
+      expect(await readFile(join(dir, "out.txt"))).toEqual(Buffer.from(text));
+    }
   });
   it("rejects invalid Base64", async () => {
     expect(await bad(["base64", "-d", "@@@"])).toContain("Base64");

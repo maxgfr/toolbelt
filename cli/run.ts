@@ -205,7 +205,7 @@ export async function run(argv: string[], io: Io = {}): Promise<RunResult> {
       out = o.text.endsWith("\n") || o.text === "" ? o.text : `${o.text}\n`;
     const target = typeof opts.out === "string" ? opts.out : undefined;
     if (target) {
-      const data = bytes ?? new TextEncoder().encode(out);
+      const data = bytes ?? (ctx.json ? undefined : o.raw) ?? new TextEncoder().encode(out);
       const write =
         io.writeFile ??
         (async (p: string, d: Uint8Array) => (await import("node:fs/promises")).writeFile(p, d));

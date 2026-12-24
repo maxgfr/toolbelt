@@ -67,6 +67,8 @@ export type Output =
       json?: unknown;
       /** Raw output (binary files): written as is to stdout or `--out`. */
       bytes?: Uint8Array;
+      /** What `--out` writes instead of `text`: the bytes that text was decoded from. */
+      raw?: Uint8Array;
       /** Non-zero exit with this output still printed (e.g. "no match", "invalid"). */
       code?: number;
       /** Printed to stderr as `warning: …` lines (not with `--json`, where they belong in `json`). */

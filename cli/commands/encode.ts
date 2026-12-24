@@ -6,14 +6,14 @@ import { CliError, type CommandGroup, type Ctx, type Output, UsageError } from "
 
 const shared = () => import("../../src/tools/encode/_shared");
 
-/** Decoded bytes: printed as text when they are UTF-8 text, else written raw (use --out). */
+/** Decoded bytes: printed as text when they are UTF-8 text. `--out` always writes them raw. */
 async function textOrBytes(bytes: Uint8Array, json: Record<string, unknown>): Promise<Output> {
   const { isUtf8, toHex } = await shared();
   // Control bytes other than tab / newline / CR / FF mean binary data.
   const binary = bytes.some((b) => b < 0x20 && b !== 9 && b !== 10 && b !== 13 && b !== 12);
   if (isUtf8(bytes) && !binary) {
     const text = new TextDecoder().decode(bytes);
-    return { text, json: { ...json, text, size: bytes.length } };
+    return { text, raw: bytes, json: { ...json, text, size: bytes.length } };
   }
   return { bytes, json: { ...json, text: null, hex: toHex(bytes), size: bytes.length } };
 }
