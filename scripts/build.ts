@@ -70,6 +70,7 @@ export function headInject(title: string): string {
     `<meta property="og:image:height" content="630" />`,
     `<meta property="og:locale" content="en_US" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<link rel="icon" href="./favicon.ico" sizes="48x48" />`,
     `<link rel="icon" href="./icon.svg" type="image/svg+xml" />`,
     `<link rel="manifest" href="./manifest.webmanifest" />`,
     `<script type="application/ld+json">${JSON.stringify(STRUCTURED_DATA)}</script>`,
